@@ -25,7 +25,7 @@ function normM(m){m=m||{};return {id:str(m.id)||uid(),title:str(m.title).slice(0
 let L=[];try{L=arr(JSON.parse(localStorage.getItem(LKEY)||'[]')).map(normM)}catch(e){}
 let U={sort:'date',ls:'pre',lv:'list',ref:'',tag:'',notr:false};try{Object.assign(U,JSON.parse(localStorage.getItem(LUI)||'{}'))}catch(e){}
 /* 보기 설정 (이 기기에 저장) */
-const LOOK0={fv:2,ff:'pret',df:'same',wf:'same',fs:'m',lh:'m',gap:'m',sw:'m',nar:'mute',dt:'sep',dface:'l',dline:'n',oface:'y',bshape:'fill',bpos:'left',wc:'off',trs:'s',q:'keep',trp:'none',sep:'colon',ul:'fill',ulc:''};
+const LOOK0={fv:2,ff:'pret',df:'same',wf:'same',fs:'m',lh:'m',gap:'m',sw:'m',nar:'mute',dt:'sep',dface:'l',dline:'n',oface:'y',bshape:'fill',bpos:'left',wc:'off',trs:'s',q:'keep',trp:'none',msk:'k1',sep:'colon',ul:'fill',ulc:''};
 /* 서체: [키, 이름, font-family, 불러올 곳(구글 글꼴 이름·굵기 또는 'pret'), 크기 배율] */
 const FONTS=[['pret','프리텐다드',"'Pretendard Variable',Pretendard,sans-serif",'pret'],['free','프리젠테이션',"Freesentation,sans-serif",'free'],
   ['kd','KoPub 돋움',"'KoPubWorld Dotum',sans-serif",'kd'],['kb','KoPub 바탕',"'KoPubWorld Batang',serif",'kb'],
@@ -61,6 +61,8 @@ const LOOKS=[['#','서체'],['ff','나레이션',FONTS.map(f=>[f[0],f[1]])],['df
   ['#','번역'],
   ['trs','크기',[['s','작게'],['m','본문 크기'],['hide','숨기기']]],
   ['trp','괄호',[['none','없애기'],['paren','( )']]],
+  ['#','메시지'],
+  ['msk','말풍선',[['k1','흑백'],['k2','아이폰'],['k3','테두리']]],
   ['#','부호'],
   ['q','따옴표',[['keep','그대로'],['none','없애기'],['curly','“ ”'],['kagi','「 」'],['dkagi','『 』']]]];
 {const o=U.look||{};if(o.dlg&&!o.dt){const M={face:['sep','l','n'],mini:['sep','s','n'],name:['sep','n','n'],line:['sep','n','y'],script:['script'],lead:['one','y'],inline:['one','n'],bub:['bub','fill','left'],bubo:['bub','line','left'],bubs:['bub','fill','lr']},v=M[o.dlg]||['sep','l','n'];o.dt=v[0];
@@ -92,7 +94,7 @@ function dlgCls(k){if(k.dt==='one')return 'lk-dlg-'+(k.oface==='n'?'inline':'lea
   const base=k.dface==='s'?'mini':k.dface==='n'?(k.dline==='y'?'line':'name'):'face';return 'lk-dlg-'+base+(k.dline==='y'&&base!=='line'?' lk-ln':'')}
 const ULP=[['','회색'],['#cfc4b2','베이지'],['#d6ada0','코랄'],['#c6a9b4','모브'],['#a9b3c1','슬레이트'],['#b8bb9c','올리브']],okHex=c=>/^#[0-9a-f]{6}$/i.test(c||'');
 const ulBg=c=>okHex(c)?`light-dark(color-mix(in srgb,${c} 52%,transparent),color-mix(in srgb,${c} 30%,transparent))`:'color-mix(in srgb,var(--ink) 11%,transparent)';
-function lookAttr(){const k=LK,bf=fontOf(k.ff),df=k.df==='same'||!k.df?bf:fontOf(k.df),wf=k.wf==='same'||!k.wf?df:fontOf(k.wf);ensureFont(bf[0]);ensureFont(df[0]);ensureFont(wf[0]);return `class="lgin lk-nar-${k.nar} ${dlgCls(k)} lk-wc-${k.wc} lk-tr-${k.trs} lk-sep-${k.sep} lk-ul-${k.ul==='hl'?'hl':'fill'}" style="--ulc:${ulBg(k.ulc)};--lfs:${FS[k.fs]||14}px;--llh:${LH[k.lh]||1.8};--lgap:${GAP[k.gap]??6}px;--lsw:${SW[k.sw]??18}px;--lff:${bf[2].replace(/"/g,"'")};--lfz:${bf[4]||1};--ldf:${df[2]};--ldz:${df[4]||1};--lwf:${wf[2]};--lfw:${/^k[db]$/.test(bf[0])?300:400};--ldw:${/^k[db]$/.test(df[0])?300:400}"`}
+function lookAttr(){const k=LK,bf=fontOf(k.ff),df=k.df==='same'||!k.df?bf:fontOf(k.df),wf=k.wf==='same'||!k.wf?df:fontOf(k.wf);ensureFont(bf[0]);ensureFont(df[0]);ensureFont(wf[0]);return `class="lgin lk-nar-${k.nar} ${dlgCls(k)} lk-wc-${k.wc} lk-tr-${k.trs} lk-msk-${k.msk||'k1'} lk-sep-${k.sep} lk-ul-${k.ul==='hl'?'hl':'fill'}" style="--ulc:${ulBg(k.ulc)};--lfs:${FS[k.fs]||14}px;--llh:${LH[k.lh]||1.8};--lgap:${GAP[k.gap]??6}px;--lsw:${SW[k.sw]??18}px;--lff:${bf[2].replace(/"/g,"'")};--lfz:${bf[4]||1};--ldf:${df[2]};--ldz:${df[4]||1};--lwf:${wf[2]};--lfw:${/^k[db]$/.test(bf[0])?300:400};--ldw:${/^k[db]$/.test(df[0])?300:400}"`}
 let S={uid:'',dirty:{},bdirty:{},gone:{},parts:{},up:{}};try{Object.assign(S,JSON.parse(localStorage.getItem(LSK)||'{}'))}catch(e){}
 const saveU=()=>{try{localStorage.setItem(LUI,JSON.stringify(U))}catch(e){}};
 const saveS=()=>{try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}};
@@ -240,9 +242,21 @@ function pullHtml(t,H){const re=new RegExp('(^|\\n)[ \\t]*<('+HB+')\\b','gi');le
 const HAN=/[\uac00-\ud7a3]/,FORN=/[A-Za-z\u00c0-\u024f\u0370-\u03ff\u0400-\u04ff\u3040-\u30ff\u3400-\u9fff]/;
 const isForn=x=>!HAN.test(x)&&FORN.test(x),isQ=b=>b&&(b.t==='d'||(b.t==='p'&&/^["“「『]/.test(b.txt)));
 function trSplit(b){if(!isQ(b)||b.tr)return b;const mm=b.txt.match(/^(.*\S)\s*[(（]([^()（）]+)[)）]$/);if(mm&&isForn(mm[1])&&HAN.test(mm[2])){b.txt=mm[1].trim();b.tr=mm[2].trim()}return b}
+/* 메시지(문자·톡): [이름] 내용 / [메시지] 이름: 내용 / 이름: [내용] 이 두 줄 넘게 이어지면, 또는 <msg> … </msg> 안 */
+const MKW=/^(메시지|메세지|문자|카톡|톡|dm|sms|imessage|채팅|라인|텔레그램|디엠|msg)$/i;
+const MSTOP=/^(ooc|npc|pc|sys|system|시스템|상태창?|status|공지|알림|메모|note|info|정보|tmi|설정|지문|나레이션|narration|해설|독백|속마음|생각|bgm|브금|장소|시간|날짜|배경|시점|pov|외전|번외|회상|과거|현재|미래|프롤로그|에필로그|end|fin|끝|주의|경고|요약|이전|다음|사진|이미지|링크|음성|전화|통화|부재중)$/i;
+const MTM=/\s*[\[(（]\s*((?:오전|오후|am|pm)?\s*\d{1,2}:\d{2}\s*(?:am|pm)?)\s*[\])）]\s*$/i;
+function msgLine(x,loose){let tm='';const t=x.match(MTM);if(t){tm=t[1].trim();x=x.slice(0,t.index).trim()}let who,txt;
+  let a=x.match(/^\[([^\[\]]{1,20})\]\s*(.+)$/);
+  if(a){who=a[1].trim();txt=a[2].trim();if(MKW.test(who)){const b=txt.match(/^([^:：|｜]{1,20}?)\s*[:：|｜]\s*(.+)$/);if(!b)return null;who=b[1].trim();txt=b[2].trim()}}
+  else if((a=x.match(/^([^\[\]:：|｜*"“]{1,20}?)\s*[:：]\s*\[(.+)\]$/))){who=a[1].trim();txt=a[2].trim()}
+  else if(loose&&(a=x.match(/^([^\[\]:：|｜*"“]{1,20}?)\s*[:：|｜]\s*(.+)$/))){who=a[1].trim();txt=a[2].trim()}
+  if(!who||!txt)return null;txt=txt.replace(/^["“](.*)["”]$/,'$1').trim();if(!txt)return null;
+  if(!loose&&(MSTOP.test(who.replace(/\s+/g,''))||/[:#/=+\d]/.test(who)||who.split(/\s+/).length>2))return null;
+  return {who,txt,tm}}
 const PICRE=/^\[사진\s*(\d{1,4})(\s*작게)?\s*(?:[|｜]\s*([^\]]*))?\]$/;
 function parse(raw){
-  const H=[];let t=pullHtml(stripCmd(str(raw).replace(/\r\n?/g,'\n')),H).replace(/<br\s*\/?>/gi,'\n');
+  const H=[];let t=pullHtml(stripCmd(str(raw).replace(/\r\n?/g,'\n')).replace(/<msg\s*>/gi,'\n\u0005\n').replace(/<\/msg\s*>/gi,'\n\u0006\n').replace(/<nomsg\s*>/gi,'\n\u0007\n').replace(/<\/nomsg\s*>/gi,'\n\u0008\n'),H).replace(/<br\s*\/?>/gi,'\n');
   t=t.replace(/<sub>([\s\S]*?)<\/?sub>/gi,(_,x)=>'\n\u0001'+x.replace(/\s*\n\s*/g,' ').trim()+'\n');
   t=decodeEnt(t.replace(/<\/?[a-z][^>]*>/gi,''));
   const B=[],LS=t.split('\n').map(x=>x.trim()),NR=new Map();
@@ -252,7 +266,18 @@ function parse(raw){
     for(let j=i+1,k=0;j<LS.length&&k<40;j++){const x=LS[j];if(!x||x[0]==='\u0001')continue;k++;
       if(x.length>1&&x.endsWith('*')&&x[x.length-2]!=='*'&&!x.slice(0,-1).includes('*')){for(let y=i;y<=j;y++)NR.set(y,y===i?1:y===j?2:3);i=j;break}
       if(x.includes('*')||x[0]==='\u0004'||/^(-{3,}|_{3,}|={3,})$/.test(x)||dlg(x))break}}
+  const mkM=(ms,ex)=>({t:'m',ex,ms,txt:ms.map(x=>x.sys||x.who+': '+x.txt).join('\n')});
+  let noM=0;
   for(let li=0;li<LS.length;li++){let line=LS[li];if(!line)continue;
+    if(line==='\u0006')continue;if(line==='\u0007'){noM=1;continue}if(line==='\u0008'){noM=0;continue}
+    if(line==='\u0005'){const ms=[];let j=li+1;for(;j<LS.length&&LS[j]!=='\u0006';j++){const x=LS[j];if(!x||x==='\u0005')continue;
+        if(x[0]==='\u0001'){let tr=x.slice(1).trim().replace(/^\(([\s\S]*)\)$/,'$1').trim();const l=ms[ms.length-1];if(tr&&l&&!l.sys)l.tr=l.tr?l.tr+'\n'+tr:tr;continue}
+        const r=msgLine(x.replace(/\*\*/g,''),true);ms.push(r||{sys:x.replace(/^\*(.+)\*$/,'$1')})}
+      const mb=mkM(ms,1);mb.s0=LS.slice(li+1,j).find(x=>x&&x[0]!=='\u0001')||'';li=j;if(ms.length)B.push(mb);continue}
+    if(!noM&&(line[0]==='['||/[:：]\s*\[/.test(line))){const f=msgLine(line);if(f){const ms=[f];let j=li+1,last=li;
+        for(;j<LS.length;j++){const x=LS[j];if(!x)continue;if(x[0]==='\u0001'){let tr=x.slice(1).trim().replace(/^\(([\s\S]*)\)$/,'$1').trim();const l=ms[ms.length-1];if(tr)l.tr=l.tr?l.tr+'\n'+tr:tr;last=j;continue}
+          const r=msgLine(x);if(!r)break;ms.push(r);last=j}
+        if(ms.length>1&&new Set(ms.map(x=>x.who)).size<=3){const mb=mkM(ms,0);mb.s0=line;mb.s1=LS[last];B.push(mb);li=last;continue}}}
     {const pm=line.match(PICRE);if(pm){const cap=str(pm[3]).trim();B.push({t:'pic',n:+pm[1],sm:!!pm[2],cap,txt:cap});continue}}
     {const hm=line.match(/^\u0004(\d+)\u0004$/);if(hm){const c=cleanHtml(H[+hm[1]]||'');if(c.html.trim())B.push({t:'h',html:c.html,txt:c.txt});continue}}
     if(line[0]==='\u0001'){let tr=line.slice(1).trim();const pm=tr.match(/^\(([\s\S]*)\)$/);if(pm)tr=pm[1].trim();if(!tr)continue;
@@ -293,6 +318,27 @@ const CSS=`
 .wrow{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 2px;font:inherit;color:var(--ink);text-align:left}.wrow span{display:flex;flex-direction:column;flex:1;min-width:0}.wrow b{font-weight:500;font-size:14.5px}.wrow small{font-size:11.5px;color:var(--mute)}.wrow em{font-style:normal;font-size:11.5px;color:var(--mute);flex:none}.wls{max-height:46vh;overflow:auto}
 button.lav.lqm{width:26px;height:26px;border:1.5px dashed var(--mute);background:none;color:var(--mute);font:600 13px/1 inherit;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;border-radius:50%;cursor:pointer}
 #lprev .ln[data-la]{cursor:pointer}
+.lmsg{display:flex;flex-direction:column;margin:calc(var(--lgap) + 10px) 0;--mbl:color-mix(in srgb,var(--ink) 9%,var(--bg));--mbr:var(--ink);--mbrt:var(--bg);--mblt:var(--ink)}
+.lmsg .mgrp{display:flex;flex-direction:column;gap:2px;max-width:76%}
+.lmsg .mgrp+.mgrp,.lmsg .msys+.mgrp,.lmsg .mgrp+.msys{margin-top:10px}
+.lmsg .ml{align-self:flex-start;align-items:flex-start}.lmsg .mr{align-self:flex-end;align-items:flex-end}
+.lmsg .mnm{font-size:11px;color:var(--mute);margin:0 0 2px 12px;font-family:var(--lwf,inherit)}
+.lmsg .mbb{position:relative;margin:0;padding:7px 13px;border-radius:18px;font-size:var(--lfs);line-height:1.4;font-family:var(--ldf);width:fit-content;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+.lmsg .ml .mbb{background:var(--mbl);color:var(--mblt)}.lmsg .mr .mbb{background:var(--mbr);color:var(--mbrt)}
+.lmsg .mtr{display:block;font-size:.82em;opacity:.72;margin-top:2px}
+.lmsg .mst{font-size:10.5px;color:var(--mute);margin:3px 6px 0}
+.lmsg .msys{align-self:center;font-size:11.5px;color:var(--mute);margin:4px 0;text-align:center}
+.lk-msk-k1 .lmsg .mt:before,.lk-msk-k1 .lmsg .mt:after,.lk-msk-k2 .lmsg .mt:before,.lk-msk-k2 .lmsg .mt:after{content:"";position:absolute;bottom:0;height:20px}
+.lk-msk-k1 .ml .mt:before,.lk-msk-k2 .ml .mt:before{left:-7px;width:20px;background:var(--mbl);border-bottom-right-radius:16px 14px}
+.lk-msk-k1 .ml .mt:after,.lk-msk-k2 .ml .mt:after{left:-26px;width:26px;height:22px;background:var(--bg);border-bottom-right-radius:10px}
+.lk-msk-k1 .mr .mt:before,.lk-msk-k2 .mr .mt:before{right:-7px;width:20px;background:var(--mbr);border-bottom-left-radius:16px 14px}
+.lk-msk-k1 .mr .mt:after,.lk-msk-k2 .mr .mt:after{right:-26px;width:26px;height:22px;background:var(--bg);border-bottom-left-radius:10px}
+.lk-msk-k1 .lmsg .mbb,.lk-msk-k2 .lmsg .mbb{z-index:0}.lk-msk-k1 .lmsg .mt:before,.lk-msk-k2 .lmsg .mt:before{z-index:-2}.lk-msk-k1 .lmsg .mt:after,.lk-msk-k2 .lmsg .mt:after{z-index:-1}
+.lk-msk-k1 .lmsg .mrd,.lk-msk-k2 .lmsg .mrd{display:block}.lk-msk-k3 .lmsg .mrd{display:none}
+.lk-msk-k2 .lmsg{--mbl:light-dark(#e9e9eb,#2c2c2e);--mbr:#0a84ff;--mbrt:#fff}
+.lk-msk-k3 .lmsg{--mbl:transparent}.lk-msk-k3 .lmsg .ml .mbb{border:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}
+.lk-msk-k3 .lmsg .ml .mbb:first-of-type{border-top-left-radius:5px}.lk-msk-k3 .lmsg .mr .mbb:first-of-type{border-top-right-radius:5px}
+.lmsg.q .mbb,.lmsg.qpl .mbb{box-shadow:inset 0 -.5em 0 var(--ulc)}
 .lsrows .lsrow{padding:13px 2px}.lsrows .lsrow b{font-size:15px;font-weight:500}.lsrows .lsrow small{font-size:12px;margin-top:2px;white-space:normal}.lsrows .lsrow:disabled{opacity:.4}.lsgo{font-size:18px!important;color:var(--mute)}
 .lsback{border:0;background:none;font:inherit;font-size:20px;line-height:1;color:var(--mute);padding:0 4px 0 0;cursor:pointer}
 .lrow{display:flex;gap:12px;align-items:flex-start;width:100%;border:0;background:none;text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -933,14 +979,22 @@ function bodyHtml(m){
   if(V.raw)return `<pre class="lgpre">${esc(V.text||'')}</pre>`;
   const qps=new Set(m.quotes.flatMap(q=>q.k<0||q.s==null?[]:Array.from({length:q.n||1},(_,i)=>q.k+i))),qs=new Set(m.quotes.flatMap(q=>q.k<0||q.s!=null?[]:Array.from({length:q.n||1},(_,i)=>q.k+i))),sp=V.sample?(w=>SAMPLE_P[w]||null):speakerFn(m);let prev='';
   const bubs=LK.dt==='bub'&&LK.bpos==='lr',rightW=bubs?(V.sample?'서윤':(m.right||speakers(V.B)[1]||'')):'';
+  const msR=V.sample?'서윤':(m.right||speakers(V.B)[1]||'');
   return V.B.map((b,k)=>{const g=b.t==='d'?'d':'x',q=(qs.has(k)?' q':qps.has(k)?' qpl':'')+(prev&&prev!==g?' lsw':'');
     if(b.t==='hr'){prev='';return '<hr class="lhr">'}
+    if(b.t==='m'){prev='';return msgHtml(m,b,k,q,msR)}
     if(b.t==='h'){prev='';return `<div class="ln lh" data-k="${k}"><div class="lhtml">${b.html}</div></div>`}
     if(b.t==='pic'){prev='';return picHtml(m,b,k)}prev=g;
     const tr=b.tr?`<p class="tr${latP(b.tr)}">${inl(trx(qx(b.tr)))}</p>`:'';
-    if(b.t==='d'){const nm=V.sample?b.who:dispName(m,b.who),c=sp(b.who)||(nm!==b.who?sp(nm):null),wc=c&&cardCol(c),rt=bubs&&b.who===rightW?' rt':'';return `<div class="ln d${q}${rt}" data-k="${k}"${wc?` style="--wc:${wc}"`:''}${V.edit&&V.ev==='view'&&b.tr?` data-la="ltr" data-v="${k}"`:''}>${c?(!V.edit&&!V.sample&&window.hasPics&&hasPics(c.id)?av(c,26).replace('<i class="lav"',`<i class="lav lpic" data-pic="${esc(c.id)}" role="button" aria-label="${esc(nm)} 사진 보기"`):av(c,26)):V.edit&&V.ev==='view'?`<button class="lav lqm" data-la="who" data-v="${esc(b.who)}" aria-label="누구인지 고르기">?</button>`:`<i class="lav" style="width:26px;height:26px;${paint('')}"></i>`}<div class="dw">${V.edit&&V.ev==='view'?`<button class="who ren" data-la="who" data-v="${esc(b.who)}">${esc(nm)}</button>`:`<span class="who">${esc(nm)}</span>`}<div class="dt"><p${latC(b.txt)}>${inl(qx(b.txt))}</p>${tr}</div></div></div>`}
+    if(b.t==='d'){const nm=V.sample?b.who:dispName(m,b.who),c=sp(b.who)||(nm!==b.who?sp(nm):null),wc=c&&cardCol(c),rt=bubs&&b.who===rightW?' rt':'';return `<div class="ln d${q}${rt}" data-k="${k}"${wc?` style="--wc:${wc}"`:''}${V.edit&&V.ev==='view'?` data-la="ltr" data-v="${k}"`:''}>${c?(!V.edit&&!V.sample&&window.hasPics&&hasPics(c.id)?av(c,26).replace('<i class="lav"',`<i class="lav lpic" data-pic="${esc(c.id)}" role="button" aria-label="${esc(nm)} 사진 보기"`):av(c,26)):V.edit&&V.ev==='view'?`<button class="lav lqm" data-la="who" data-v="${esc(b.who)}" aria-label="누구인지 고르기">?</button>`:`<i class="lav" style="width:26px;height:26px;${paint('')}"></i>`}<div class="dw">${V.edit&&V.ev==='view'?`<button class="who ren" data-la="who" data-v="${esc(b.who)}">${esc(nm)}</button>`:`<span class="who">${esc(nm)}</span>`}<div class="dt"><p${latC(b.txt)}>${inl(qx(b.txt))}</p>${tr}</div></div></div>`}
     if(V.edit&&V.ev==='view'&&b.t==='p'&&/^["“「『]/.test(b.txt))return `<div class="ln d lnp${q}" data-k="${k}" data-la="lspk" data-v="${k}"><button class="lav lqm" data-la="lspk" data-v="${k}" aria-label="말한 사람 고르기">?</button><div class="dw"><div class="dt"><p${latC(b.txt)}>${inl(qx(b.txt))}</p>${tr}</div></div></div>`;
     return `<div class="ln${b.t==='n'?' n':''}${q}" data-k="${k}"${V.edit&&V.ev==='view'&&b.t==='p'?` data-la="lspk" data-v="${k}"`:''}><p${latC(b.txt)}>${inl(qx(dq(b.txt))).replace(/\u0002/g,'<span class="qt">').replace(/\u0003/g,'</span>')}</p>${tr}</div>`}).join('')}
+/* 메시지 말풍선: 같은 사람이 이어 보낸 건 한 묶음, 묶음 끝 말풍선에 꼬리 */
+function msgHtml(m,b,k,q,R){const gs=[];b.ms.forEach(x=>{const l=gs[gs.length-1];if(x.sys||!l||l.sys||l.who!==x.who)gs.push(x.sys?{sys:x.sys}:{who:x.who,xs:[x]});else l.xs.push(x)});
+  const lg=gs.map(g=>!g.sys).lastIndexOf(true),lastR=lg>=0&&gs[lg].who===R?lg:-1,ed=V.edit&&V.ev==='view';
+  return `<div class="ln lmsg${q}" data-k="${k}"${ed?` data-la="lmsg" data-v="${k}"`:''}>${gs.map((g,gi)=>{if(g.sys)return `<p class="msys">${inl(g.sys)}</p>`;
+    const r=g.who===R,nm=V.sample?g.who:dispName(m,g.who),tm=g.xs.map(x=>x.tm).filter(Boolean).pop()||'';
+    return `<div class="mgrp ${r?'mr':'ml'}">${r?'':`<span class="mnm">${esc(nm)}</span>`}${g.xs.map((x,i)=>`<p class="mbb${i===g.xs.length-1?' mt':''}"${latC(x.txt)}>${inl(qx(x.txt))}${x.tr?`<small class="mtr${latP(x.tr)}">${inl(trx(qx(x.tr)))}</small>`:''}</p>`).join('')}${tm?`<span class="mst">${esc(tm)}</span>`:gi===lastR?'<span class="mst mrd">읽음</span>':''}</div>`}).join('')}</div>`}
 function runMark(set,cls){const els=[...document.querySelectorAll('#lg .ln')];
   els.forEach(el=>{el.classList.toggle(cls,set.has(+el.dataset.k));el.style.removeProperty('--xt');el.style.removeProperty('--xb');el.classList.remove('xs-t','xs-b')});
   els.forEach(el=>{if(!el.classList.contains(cls))return;const pv=el.previousElementSibling,nx=el.nextElementSibling,pOn=pv&&pv.classList.contains(cls),nOn=nx&&nx.classList.contains(cls),r=el.getBoundingClientRect();
@@ -994,7 +1048,7 @@ function lookSheet(){const m=V&&byLog(V.id);if(m)useLook(m);
   const upd=()=>{const box=$('#lkpv');if(box){const y=box.scrollTop;box.innerHTML=pv();box.scrollTop=y}
     document.querySelectorAll('#sheet [data-ls]').forEach(b=>b.classList.toggle('on',LK[b.dataset.ls]===b.dataset.v));
     document.querySelectorAll('#sheet [data-when]').forEach(r=>{r.hidden=LK.dt!==r.dataset.when})};
-  const rightRow=m&&V&&V.B&&LK.dt==='bub'&&LK.bpos==='lr'&&speakers(V.B).length>1?`<div class="lkh">말풍선</div><div class="lkgrp"><button class="lkrow lkright" data-c="right"><span>오른쪽 말풍선 인물</span><small>${esc(m.right||speakers(V.B)[1]||'')} ›</small></button></div>`:'';
+  const rightRow=m&&V&&V.B&&(LK.dt==='bub'&&LK.bpos==='lr'||V.B.some(b=>b.t==='m'))&&speakers(V.B).length>1?`<div class="lkh">말풍선</div><div class="lkgrp"><button class="lkrow lkright" data-c="right"><span>오른쪽 말풍선 인물</span><small>${esc(m.right||speakers(V.B)[1]||'')} ›</small></button></div>`:'';
   const ulx=(U.ulx||[]).filter(okHex),ulRow=`<div class="lkh">밑줄</div><div class="lkgrp"><div class="lkrow"><span>모양</span><div class="seg">${[['fill','칠'],['hl','형광펜']].map(([v,t])=>`<button class="${(LK.ul||'fill')===v?'on':''}" data-ls="ul" data-v="${v}">${t}</button>`).join('')}</div></div><div class="lkrow"><span>색</span><div class="ulcs">${ULP.concat(ulx.map(c=>[c,'내 색'])).map(([c,n])=>`<button class="ulc${(LK.ulc||'')===c?' on':''}" data-ls="ulc" data-v="${c}" aria-label="${n}" title="${n}" style="background:${c||'color-mix(in srgb,var(--ink) 16%,var(--bg))'}"></button>`).join('')}<button class="ulc add" data-c="uladd" aria-label="내 색 추가">+</button></div></div>${ulx.includes(LK.ulc)?'<button class="lnk ulrm" data-c="ulrm">이 색 팔레트에서 빼기</button>':''}</div>`;
   sheet(`<div class="lktop"><h2>보기 설정</h2><div class="lkpv" id="lkpv">${pv()}</div></div>${ulRow}${rightRow}${window.PUB?'':preHtml()}${rows()}<p class="hint">${window.PUB?(LK===U.look?'이 기기에서 고친 내 설정으로 보여요. ‘처음대로’를 누르면 작성자가 정한 모양으로 돌아가요.':'작성자가 정한 모양으로 보여요. 여기서 바꾸면 이 기기의 내 설정이 되어 공유받은 로그에 모두 적용돼요.'):LK===U.look?'기본 틀을 고치고 있어요. 다른 틀을 안 고른 로그에 모두 적용돼요.':'지금 고르신 틀을 고치고 있어요. 이 틀을 쓰는 로그에 모두 적용돼요.'} 원문은 그대로 두고 보이는 모양만 바뀌어요.</p><div class="btns"><button class="btn" data-c="reset">처음대로</button><button class="btn pri" data-c="no">닫기</button></div>`,
     e=>{const b=e.target.closest('[data-ls]');if(b){LK[b.dataset.ls]=b.dataset.v;saveLK();apply();upd();return}
@@ -1015,8 +1069,8 @@ function preMenu(id){const p=preOf(id);if(!p)return;
       if(c==='ren'){prompt2('틀 이름',p.name,v=>{p.name=(v||'').trim().slice(0,40)||p.name;touchPRE();lookSheet()});return}
       if(c==='dup'){PRE.list.push({id:'p_'+uid(),name:(p.name+' 복사').slice(0,40),look:Object.assign({},p.look)});touchPRE();lookSheet();return}
       if(c==='del'){ask(`‘${esc(p.name)}’ 틀을 지울까요?`,'지우기',()=>{PRE.list=PRE.list.filter(x=>x.id!==id);touchPRE();applyLook();lookSheet()},'이 틀을 쓰던 로그와 시리즈는 기본 틀로 보여요.')}})}
-function rightSheet(m){const ws=speakers(V.B||[]),cur=m.right||ws[1]||'';
-  sheet(`<h2>오른쪽 말풍선 인물</h2><div class="lpk">${ws.map(w=>`<label class="ck"><input type="radio" name="rw" data-rw="${esc(w)}" ${w===cur?'checked':''}><span>${esc(w)}</span></label>`).join('')}</div><p class="hint">'말풍선 좌우' 모양에서 이 인물의 대사가 오른쪽에 와요. 이 로그에만 적용돼요.</p><div class="btns"><button class="btn pri" data-c="no">확인</button></div>`,
+function rightSheet(m){const ws=speakers(V.B||parse(V.text||'')),cur=m.right||ws[1]||'';
+  sheet(`<h2>오른쪽 말풍선 인물</h2><div class="lpk">${ws.map(w=>`<label class="ck"><input type="radio" name="rw" data-rw="${esc(w)}" ${w===cur?'checked':''}><span>${esc(w)}</span></label>`).join('')}</div><p class="hint">메시지 말풍선과 '말풍선 좌우' 모양에서 이 인물이 오른쪽에 와요. 이 로그에만 적용돼요.</p><div class="btns"><button class="btn pri" data-c="no">확인</button></div>`,
     e=>{if((e.target.closest('[data-c]')||{}).dataset?.c==='no')closeSheet()});
   $('#sheet').onchange=e=>{const r=e.target.closest('[data-rw]');if(!r)return;m.right=r.dataset.rw;touch(m);applyLook()}}
 async function lShare(m){if(window.PUB){copy(location.origin+location.pathname+'?u='+encodeURIComponent(PUBQ.u)+'&i='+encodeURIComponent(m.id));return}if(window.PUBX){PUBX.share(m.id);return}textShare(m)}
@@ -1038,7 +1092,7 @@ function moreSheet(){const m=byLog(V.id);
     if(c==='txt'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cleanText(parse(t))],{type:'text/plain;charset=utf-8'}));a.download=(m.title||'로그').replace(/[\\/:*?"<>|#&']/g,' ').trim().slice(0,60)+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}})}
 
 /* ---------- 편집 ---------- */
-function speakers(B){return [...new Set(B.filter(b=>b.t==='d').map(b=>b.who))]}
+function speakers(B){return [...new Set(B.filter(b=>b.t==='d').map(b=>b.who).concat(B.filter(b=>b.t==='m').flatMap(b=>b.ms.filter(x=>!x.sys).map(x=>x.who))))]}
 function nameKeys(n){const k=new Set(),f=nz(n);if(!f)return k;k.add(f);const t=String(n).trim().split(/\s+/).filter(x=>x.length>=2);if(t.length>1)t.forEach(x=>k.add(nz(x)));
   if(t.length===1&&/^[가-힣]{3,4}$/.test(t[0]))k.add(nz(t[0].slice(1)));return k}
 function srSugRow(m){if(SR.some(x=>x.logs.includes(m.id)))return '';const ms=srMatch(m).slice(0,3);return ms.length?`<div class="lsug">이 시리즈에 넣을까요${ms.map(x=>`<button class="ladd" data-la="sugsr" data-v="${esc(x.id)}">+ ${esc(x.title||'제목 없는 시리즈')}</button>`).join('')}</div>`:''}
@@ -1152,8 +1206,9 @@ function lineSpeaker(k,name){const raw=V.text||'',B=parse(raw),b=B[k];if(!b||b.t
   const ls=raw.split('\n');let hit=-1;for(let i=0;i<ls.length;i++){if(ls[i].trim()===b.txt){if(!n){hit=i;break}n--}}
   if(hit<0)return false;ls[hit]=ls[hit].match(/^\s*/)[0]+name+' | '+ls[hit].trim();V.text=ls.join('\n');const ta=$('#lraw');if(ta)ta.value=V.text;if(bT)clearTimeout(bT);commitBody();return true}
 /* 원문에서 k번째 블록(문단)이 있는 줄 찾기 */
-function rawLineOf(ls,B,k){const b=B[k];let n=0;for(let i=0;i<k;i++)if(B[i].t===b.t&&B[i].txt===b.txt)n++;
-  for(let i=0;i<ls.length;i++){if(ls[i].trim()===b.txt){if(!n)return i;n--}}return -1}
+function rawLineOf(ls,B,k){const b=B[k];let n=0;for(let i=0;i<k;i++)if(B[i].t===b.t&&B[i].txt===b.txt&&B[i].who===b.who)n++;
+  const key=str(b.txt).slice(0,14),hit=b.t==='d'?(x=>/[|｜]/.test(x)&&x.includes(b.who)&&x.includes(key)):(x=>x.trim()===b.txt);
+  for(let i=0;i<ls.length;i++){if(hit(ls[i])){if(!n)return i;n--}}return -1}
 function setRaw(t){V.text=t;const ta=$('#lraw');if(ta)ta.value=t;if(bT)clearTimeout(bT);commitBody()}
 const ROWS=(a)=>a.map(r=>`<button class="wrow lsrow" data-c="${r.c}"${r.off?' disabled':''}><span><b>${r.t}</b><small>${r.s}</small></span>${r.go?'<em class="lsgo">›</em>':''}</button>`).join('');
 const cut=t=>esc(t.length>80?t.slice(0,80)+'…':t);
@@ -1161,10 +1216,12 @@ const cut=t=>esc(t.length>80?t.slice(0,80)+'…':t);
 function lineSheet(k){const m=byLog(V.id);if(!m||V.text==null)return;const B=parse(V.text),b=B[k];if(!b||b.t!=='p')return;
   const pv=B[k-1],ok=isQ(pv),pn=ok?(pv.t==='d'?esc(dispName(m,pv.who))+' · ':'')+'“'+cut(pv.txt.replace(/^["“「『]|["”」』]$/g,''))+'”':'';
   const rows=[{c:'tr',t:'위 대사의 번역으로',s:ok?pn+' 아래에 붙어요':'바로 위가 대사일 때만 돼요',off:!ok},{c:'who',t:'누가 말했나요',s:'인물을 골라 대사로 바꿔요',go:1}];
+  rows.push({c:'msg',t:'메시지로',s:'여기부터 몇 줄을 문자·톡 말풍선으로 보여 줘요',go:1});
   if(b.tr)rows.push({c:'untr',t:'번역 떼기',s:'번역을 아래 보통 문단으로 돌려놔요'});
   sheet(`<p class="hint" style="margin:0 0 6px">“${cut(b.txt)}”</p><div class="lsrows">${ROWS(rows)}</div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
     e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;if(c==='no'){closeSheet();return}
       if(c==='who'){lineWhoSheet(k);return}
+      if(c==='msg'){msgRangeSheet(k);return}
       if(c==='untr'){closeSheet();if(untrLine(k))drawPrev();return}
       if(c==='tr'){closeSheet();if(trLine(k)){drawPrev();toast('번역으로 붙였어요')}else toast('원문에서 이 줄을 찾지 못했어요. 원문 탭에서 줄을 <sub>( )</sub>로 감싸 주세요')}})}
 function lineWhoSheet(k){const m=byLog(V.id),b=parse(V.text||'')[k];if(!m||!b)return;
@@ -1174,9 +1231,32 @@ function lineWhoSheet(k){const m=byLog(V.id),b=parse(V.text||'')[k];if(!m||!b)re
       const p=e.target.closest('[data-wc]');if(!p)return;const ch=byId(p.dataset.wc);if(!ch)return;closeSheet();
       if(lineSpeaker(k,ch.name)){drawPrev();toast(`${ch.name}의 대사로 바꿨어요`)}else toast('원문에서 이 줄을 찾지 못했어요. 원문 탭에서 줄 앞에 ‘이름 | ’을 붙여 주세요')})}
 /* 번역 달린 대사를 눌렀을 때 */
-function trSheet(k){const m=byLog(V.id);if(!m||V.text==null)return;const b=parse(V.text)[k];if(!b||!b.tr)return;
-  sheet(`<p class="hint" style="margin:0 0 6px">${b.t==='d'?esc(dispName(m,b.who))+' · ':''}${cut(b.txt)}<br>${cut(b.tr)}</p><div class="lsrows">${ROWS([{c:'untr',t:'번역 떼기',s:'번역을 아래 보통 문단으로 돌려놔요'}])}</div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
-    e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(c==='untr'&&untrLine(k))drawPrev()})}
+function trSheet(k){const m=byLog(V.id);if(!m||V.text==null)return;const b=parse(V.text)[k];if(!b||b.t!=='d')return;
+  const rows=[{c:'msg',t:'메시지로',s:'여기부터 몇 줄을 문자·톡 말풍선으로 보여 줘요',go:1}];if(b.tr)rows.push({c:'untr',t:'번역 떼기',s:'번역을 아래 보통 문단으로 돌려놔요'});
+  sheet(`<p class="hint" style="margin:0 0 6px">${esc(dispName(m,b.who))} · ${cut(b.txt)}${b.tr?'<br>'+cut(b.tr):''}</p><div class="lsrows">${ROWS(rows)}</div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
+    e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;if(c==='msg'){msgRangeSheet(k,1);return}closeSheet();if(c==='untr'&&untrLine(k))drawPrev()})}
+/* 메시지로: 여기부터 어디까지 */
+function msgRangeSheet(k,fromD){const m=byLog(V.id),B=parse(V.text||'');if(!m)return;const ls=[];for(let j=k;j<B.length&&ls.length<16;j++){const b=B[j];if(['hr','pic','h','m'].includes(b.t))break;ls.push([j,b])}
+  sheet(`<h2 style="display:flex;align-items:center;gap:6px"><button class="lsback" data-c="back" aria-label="뒤로">‹</button>어디까지 메시지인가요?</h2><p class="hint" style="margin-top:0">마지막 줄을 누르면 그 줄까지 말풍선으로 바뀌어요. 줄마다 [이름] 내용, 이름: 내용, 이름 | 내용 꼴이면 보낸 사람으로 읽어요.</p><div class="lsrows">${ls.map(([j,b])=>`<button class="wrow lsrow" data-j="${j}"><span><b style="font-weight:400;font-size:14px">${b.t==='d'?esc(dispName(m,b.who))+' · ':''}${cut(b.txt)}</b></span></button>`).join('')}</div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
+    e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();return}if(c==='back'){fromD?trSheet(k):lineSheet(k);return}
+      const r=e.target.closest('[data-j]');if(!r)return;closeSheet();if(msgWrap(k,+r.dataset.j)){drawPrev();toast('메시지로 바꿨어요')}else toast('원문에서 줄을 찾지 못했어요. 원문 탭에서 <msg> … </msg>로 감싸 주세요')})}
+function msgWrap(k,j){const raw=V.text||'',B=parse(raw),ls=raw.split('\n'),i0=rawLineOf(ls,B,k);if(i0<0)return false;
+  const e=B[j],key=str(e.txt).replace(/\*/g,'').slice(0,14);let i1=-1;
+  for(let i=i0;i<ls.length;i++){const x=ls[i].trim();if(!x)continue;if(j===k?i===i0:x.replace(/\*/g,'').includes(key)&&(e.t!=='d'||x.includes(e.who))){i1=i;break}}
+  if(i1<0)return false;while(i1+1<ls.length&&/^\s*(<sub>|<br\s*\/?>\s*<sub>)/i.test(ls[i1+1]))i1++;
+  ls.splice(i1+1,0,'</msg>');ls.splice(i0,0,'<msg>');setRaw(ls.join('\n'));return true}
+/* 메시지 덩어리를 눌렀을 때 */
+function msgSheet(k){const m=byLog(V.id);if(!m||V.text==null)return;const b=parse(V.text)[k];if(!b||b.t!=='m')return;
+  const rows=[{c:'right',t:'오른쪽 인물',s:esc(m.right||speakers(V.B||parse(V.text||''))[1]||'정하지 않음'),go:1},b.ex?{c:'unmsg',t:'메시지 풀기',s:'보통 줄로 돌려놔요'}:{c:'nomsg',t:'메시지로 보지 않기',s:'자동으로 알아본 거예요. 보통 줄로 둬요'}];
+  sheet(`<p class="hint" style="margin:0 0 6px">${cut(b.ms.map(x=>x.sys||x.who+': '+x.txt).slice(0,2).join(' / '))}</p><div class="lsrows">${ROWS(rows)}</div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
+    e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;if(c==='no'){closeSheet();return}
+      if(c==='right'){rightSheet(m);return}closeSheet();if(msgUnwrap(b,c==='nomsg'))drawPrev();else toast('원문에서 찾지 못했어요. 원문 탭에서 고쳐 주세요')})}
+function msgUnwrap(b,auto){const raw=V.text||'';let at=b.s0?raw.indexOf(b.s0):-1;if(at<0)return false;
+  if(auto){const ls0=raw.lastIndexOf('\n',at)+1;let end=b.s1?raw.indexOf(b.s1,at):-1;if(end<0)return false;end+=b.s1.length;const nl=raw.indexOf('\n',end);end=nl<0?raw.length:nl;
+    setRaw(raw.slice(0,ls0)+'<nomsg>\n'+raw.slice(ls0,end)+'\n</nomsg>'+raw.slice(end));return true}
+  const o=raw.toLowerCase().lastIndexOf('<msg>',at),c=raw.toLowerCase().indexOf('</msg>',at);if(o<0||c<0)return false;
+  const cut2=(t,i,n)=>{let a=i,z=i+n;if(t[z]==='\n')z++;else if(a>0&&t[a-1]==='\n')a--;return t.slice(0,a)+t.slice(z)};
+  setRaw(cut2(cut2(raw,c,6),o,5));return true}
 function trLine(k){const raw=V.text||'',B=parse(raw),b=B[k];if(!b||b.t!=='p'||!isQ(B[k-1]))return false;const ls=raw.split('\n'),i=rawLineOf(ls,B,k);if(i<0)return false;
   const t=b.txt.replace(/^[(（]\s*([\s\S]*?)\s*[)）]$/,'$1');ls[i]=ls[i].match(/^\s*/)[0]+'<sub>('+t+')</sub>';setRaw(ls.join('\n'));return true}
 const rxq=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
@@ -1371,6 +1451,7 @@ function onClick(e){
     case 'who':if(V.edit)whoSheet(b.dataset.v);break;
     case 'lspk':if(V.edit)lineSheet(+b.dataset.v);break;
     case 'ltr':if(V.edit)trSheet(+b.dataset.v);break;
+    case 'lmsg':if(V.edit)msgSheet(+b.dataset.v);break;
     case 'qpage':pageSheet(m);break;
     case 'tab':V.tab=b.dataset.v;V.sel=-1;paintLog(m);$('#lg').scrollTop=0;break;
     case 'lq':{const k=+b.dataset.v;if(k<0){toast('본문에서 이 밑줄을 찾지 못했어요');break}V.tab='body';V.sel=-1;paintLog(m);scrollK(k);break}
