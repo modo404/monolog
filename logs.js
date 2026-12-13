@@ -1163,10 +1163,10 @@ function lineSheet(k){const m=byLog(V.id);if(!m||V.text==null)return;const B=par
   if(b.tr)rows.push({c:'untr',t:'번역 떼기',s:'번역을 아래 보통 문단으로 돌려놔요'});
   sheet(`<p class="hint" style="margin:0 0 6px">“${cut(b.txt)}”</p><div class="lsrows">${ROWS(rows)}</div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
     e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;if(c==='no'){closeSheet();return}
-      if(c==='who'){whoSheet(k);return}
+      if(c==='who'){lineWhoSheet(k);return}
       if(c==='untr'){closeSheet();if(untrLine(k))drawPrev();return}
       if(c==='tr'){closeSheet();if(trLine(k)){drawPrev();toast('번역으로 붙였어요')}else toast('원문에서 이 줄을 찾지 못했어요. 원문 탭에서 줄을 <sub>( )</sub>로 감싸 주세요')}})}
-function whoSheet(k){const m=byLog(V.id),b=parse(V.text||'')[k];if(!m||!b)return;
+function lineWhoSheet(k){const m=byLog(V.id),b=parse(V.text||'')[k];if(!m||!b)return;
   sheet(`<h2 style="display:flex;align-items:center;gap:6px"><button class="lsback" data-c="back" aria-label="뒤로">‹</button>누가 말했나요?</h2><p class="hint" style="margin-top:0">“${cut(b.txt)}”</p>${charRows('','',m)}
     <p class="hint">원문 이 줄 앞에 ‘이름 | ’을 붙여서 대사로 바꿔요.</p><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
     e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();return}if(c==='back'){lineSheet(k);return}
