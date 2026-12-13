@@ -391,6 +391,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 @keyframes tocin{from{transform:translateX(30px);opacity:.4}}
 .ltoc .tph{display:flex;align-items:center;height:52px;padding:4px 6px 0 18px}.ltoc .tph span{flex:1;font-size:12px;color:var(--mute)}.ltoc .tph button{width:40px;height:40px;border:0;background:none;color:var(--ink);display:grid;place-items:center}
 .ltoc .tsh{display:flex;gap:14px;padding:4px 18px 16px;border-bottom:1px solid var(--line)}
+.ltoc .tsh.none{text-align:left}
 .ltoc .tsh .srcov{width:62px;height:84px;flex:none;border-radius:6px;overflow:hidden;margin:0}.ltoc .tsh .srcov img{width:100%;height:100%;object-fit:cover}
 .ltoc .tsh b{display:block;font-size:17px;margin:2px 0 4px}.ltoc .tsh small{display:block;font-size:12px;color:var(--mute);line-height:1.5}
 .ltoc .tsh p{font-size:12.5px;margin:6px 0 0;line-height:1.5;opacity:.8;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
