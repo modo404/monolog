@@ -203,7 +203,7 @@ function delLog(id){const k=L.findIndex(x=>x.id===id);if(k<0)return;SR.forEach(x
   if(S.up[id]||S.parts[id])S.gone[id]=S.parts[id]||1;delete S.up[id];saveL();saveS();syncSoon()}
 
 /* ---------- 로그 글 나누기 ----------
-   *나레이션*  /  이름 | "대사"<br><sub>(번역)</sub>  형식을 알아서 나눠요. 그 밖의 줄은 문단 그대로. */
+   *나레이션*  /  이름 | "대사"<br><sub>(번역)</sub>  /  이름 | "Hello." (안녕.)  형식을 알아서 나눠요. 그 밖의 줄은 문단 그대로. */
 function decodeEnt(t){return t.replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&')}
 /* 플랫폼 명령어·JSX 빼기, HTML 덩어리는 안전하게 걸러서 보여 주기 */
 const HB='div|table|details|blockquote|section|center|figure|ul|ol|aside|article|header|footer|pre|dl';
@@ -236,6 +236,10 @@ function pullHtml(t,H){const re=new RegExp('(^|\\n)[ \\t]*<('+HB+')\\b','gi');le
     while((mm=tr.exec(t))){if(mm[1])d--;else if(!/\/>$/.test(mm[0]))d++;if(d<=0){end=mm.index+mm[0].length;break}}
     if(end<0)end=t.length;out+=t.slice(i,st)+'\n\u0004'+H.length+'\u0004\n';H.push(t.slice(st,end));i=end;re.lastIndex=end}
   out+=t.slice(i);return out.replace(/(^|\n)[ \t]*(<img\b[^>]*>)[ \t]*(?=\n|$)/gi,(_,a,im)=>{H.push(im);return a+'\u0004'+(H.length-1)+'\u0004'})}
+/* 괄호 번역: 외국어 대사 뒤 한국어 괄호만 번역으로 봐요. "그래." (웃음) 같은 건 그대로 */
+const HAN=/[\uac00-\ud7a3]/,FORN=/[A-Za-z\u00c0-\u024f\u0370-\u03ff\u0400-\u04ff\u3040-\u30ff\u3400-\u9fff]/;
+const isForn=x=>!HAN.test(x)&&FORN.test(x),isQ=b=>b&&(b.t==='d'||(b.t==='p'&&/^["“「『]/.test(b.txt)));
+function trSplit(b){if(!isQ(b)||b.tr)return b;const mm=b.txt.match(/^(.*\S)\s*[(（]([^()（）]+)[)）]$/);if(mm&&isForn(mm[1])&&HAN.test(mm[2])){b.txt=mm[1].trim();b.tr=mm[2].trim()}return b}
 const PICRE=/^\[사진\s*(\d{1,4})(\s*작게)?\s*(?:[|｜]\s*([^\]]*))?\]$/;
 function parse(raw){
   const H=[];let t=pullHtml(stripCmd(str(raw).replace(/\r\n?/g,'\n')),H).replace(/<br\s*\/?>/gi,'\n');
@@ -256,9 +260,10 @@ function parse(raw){
     if(NR.has(li)){const r=NR.get(li),x=(r===1?line.slice(1):r===2?line.slice(0,-1):line).trim();if(x)B.push({t:'n',txt:x});continue}
     if(/^(-{3,}|\*{3,}|_{3,}|={3,})$/.test(line)){B.push({t:'hr'});continue}
     const dm=line[0]!=='*'&&line.match(/^([^|｜*"“”「」『』]{1,40}?)\s*[|｜]\s*(.+)$/);
-    if(dm){B.push({t:'d',who:dm[1].replace(/\*\*/g,'').trim(),txt:dm[2].trim()});continue}
+    {const pm=line.match(/^[(（]([^()（）]+)[)）]$/),p=B[B.length-1];if(pm&&HAN.test(pm[1])&&isQ(p)&&!p.tr&&isForn(p.txt)){p.tr=pm[1].trim();continue}}
+    if(dm){B.push(trSplit({t:'d',who:dm[1].replace(/\*\*/g,'').trim(),txt:dm[2].trim()}));continue}
     if(line.length>2&&line[0]==='*'&&line[1]!=='*'&&line.endsWith('*')&&!line.slice(1,-1).includes('*')){B.push({t:'n',txt:line.slice(1,-1).trim()});continue}
-    B.push({t:'p',txt:line})}
+    B.push(trSplit({t:'p',txt:line}))}
   return B}
 const plain=b=>!b||b.t==='hr'?'':((b.t==='d'?b.who+': ':'')+b.txt+(b.tr?'\n'+b.tr:'')).replace(/\*+/g,'');
 const cleanText=B=>B.map(b=>b.t==='hr'?'---':b.t==='d'?`${b.who}: ${b.txt}${b.tr?'\n'+b.tr:''}`:b.t==='n'?b.txt+(b.tr?'\n'+b.tr:''):b.txt+(b.tr?'\n'+b.tr:'')).join('\n\n');
@@ -288,6 +293,8 @@ const CSS=`
 .wrow{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 2px;font:inherit;color:var(--ink);text-align:left}.wrow span{display:flex;flex-direction:column;flex:1;min-width:0}.wrow b{font-weight:500;font-size:14.5px}.wrow small{font-size:11.5px;color:var(--mute)}.wrow em{font-style:normal;font-size:11.5px;color:var(--mute);flex:none}.wls{max-height:46vh;overflow:auto}
 button.lav.lqm{width:26px;height:26px;border:1.5px dashed var(--mute);background:none;color:var(--mute);font:600 13px/1 inherit;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;border-radius:50%;cursor:pointer}
 #lprev .ln[data-la]{cursor:pointer}
+.lsrows .lsrow{padding:13px 2px}.lsrows .lsrow b{font-size:15px;font-weight:500}.lsrows .lsrow small{font-size:12px;margin-top:2px;white-space:normal}.lsrows .lsrow:disabled{opacity:.4}.lsgo{font-size:18px!important;color:var(--mute)}
+.lsback{border:0;background:none;font:inherit;font-size:20px;line-height:1;color:var(--mute);padding:0 4px 0 0;cursor:pointer}
 .lrow{display:flex;gap:12px;align-items:flex-start;width:100%;border:0;background:none;text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}
 .lavs{display:flex;flex:none;min-width:34px;padding-top:2px}
 .lav{display:grid;place-items:center;flex:none;position:relative;border-radius:50%;overflow:hidden;font-style:normal;font-size:11px;font-weight:600;line-height:1}
@@ -713,9 +720,9 @@ function scrollK(k){const el=$(`#lg .ln[data-k="${k}"]`);if(!el)return;el.scroll
 async function drawLog(keep){if(!V||V.kind==='s')return;const m=byLog(V.id);if(!m){closeAll(true);return}
   if(V.edit)return drawEdit();
   const box=$('#lg'),y=keep?box.scrollTop:0,id=V.id;
-  const cached=MEM.get(id);if(cached&&(!m.bupd||cached.upd>=m.bupd))V.B=parse(cached.t);
+  const cached=MEM.get(id);if(cached&&(!m.bupd||cached.upd>=m.bupd)){V.B=parse(cached.t);healQuotes(m,V.B)}
   paintLog(m);box.scrollTop=y;
-  if(!V.B){V.loading=true;const t=await getBody(m);if(!V||V.id!==id||V.edit)return;V.loading=false;V.text=t;V.B=t==null?null:parse(t);V.missing=t==null;paintLog(m);box.scrollTop=y}
+  if(!V.B){V.loading=true;const t=await getBody(m);if(!V||V.id!==id||V.edit)return;V.loading=false;V.text=t;V.B=t==null?null:parse(t);healQuotes(m,V.B);V.missing=t==null;paintLog(m);box.scrollTop=y}
   else V.text=cached.t}
 function paintLog(m){useLook(m);const box=$('#lg'),its=m.refs.map(byId).filter(Boolean);
   const ps=people(its),faces=ps.length?`<span class="lfc">${ps.slice(0,4).map(i=>`<button data-open="${esc(i.id)}" aria-label="${esc(titleOf(i)||'이름 없음')}">${av(i,20)}</button>`).join('')}</span>`:'';
@@ -930,7 +937,7 @@ function bodyHtml(m){
     if(b.t==='h'){prev='';return `<div class="ln lh" data-k="${k}"><div class="lhtml">${b.html}</div></div>`}
     if(b.t==='pic'){prev='';return picHtml(m,b,k)}prev=g;
     const tr=b.tr?`<p class="tr${latP(b.tr)}">${inl(trx(qx(b.tr)))}</p>`:'';
-    if(b.t==='d'){const nm=V.sample?b.who:dispName(m,b.who),c=sp(b.who)||(nm!==b.who?sp(nm):null),wc=c&&cardCol(c),rt=bubs&&b.who===rightW?' rt':'';return `<div class="ln d${q}${rt}" data-k="${k}"${wc?` style="--wc:${wc}"`:''}>${c?(!V.edit&&!V.sample&&window.hasPics&&hasPics(c.id)?av(c,26).replace('<i class="lav"',`<i class="lav lpic" data-pic="${esc(c.id)}" role="button" aria-label="${esc(nm)} 사진 보기"`):av(c,26)):V.edit&&V.ev==='view'?`<button class="lav lqm" data-la="who" data-v="${esc(b.who)}" aria-label="누구인지 고르기">?</button>`:`<i class="lav" style="width:26px;height:26px;${paint('')}"></i>`}<div class="dw">${V.edit&&V.ev==='view'?`<button class="who ren" data-la="who" data-v="${esc(b.who)}">${esc(nm)}</button>`:`<span class="who">${esc(nm)}</span>`}<div class="dt"><p${latC(b.txt)}>${inl(qx(b.txt))}</p>${tr}</div></div></div>`}
+    if(b.t==='d'){const nm=V.sample?b.who:dispName(m,b.who),c=sp(b.who)||(nm!==b.who?sp(nm):null),wc=c&&cardCol(c),rt=bubs&&b.who===rightW?' rt':'';return `<div class="ln d${q}${rt}" data-k="${k}"${wc?` style="--wc:${wc}"`:''}${V.edit&&V.ev==='view'&&b.tr?` data-la="ltr" data-v="${k}"`:''}>${c?(!V.edit&&!V.sample&&window.hasPics&&hasPics(c.id)?av(c,26).replace('<i class="lav"',`<i class="lav lpic" data-pic="${esc(c.id)}" role="button" aria-label="${esc(nm)} 사진 보기"`):av(c,26)):V.edit&&V.ev==='view'?`<button class="lav lqm" data-la="who" data-v="${esc(b.who)}" aria-label="누구인지 고르기">?</button>`:`<i class="lav" style="width:26px;height:26px;${paint('')}"></i>`}<div class="dw">${V.edit&&V.ev==='view'?`<button class="who ren" data-la="who" data-v="${esc(b.who)}">${esc(nm)}</button>`:`<span class="who">${esc(nm)}</span>`}<div class="dt"><p${latC(b.txt)}>${inl(qx(b.txt))}</p>${tr}</div></div></div>`}
     if(V.edit&&V.ev==='view'&&b.t==='p'&&/^["“「『]/.test(b.txt))return `<div class="ln d lnp${q}" data-k="${k}" data-la="lspk" data-v="${k}"><button class="lav lqm" data-la="lspk" data-v="${k}" aria-label="말한 사람 고르기">?</button><div class="dw"><div class="dt"><p${latC(b.txt)}>${inl(qx(b.txt))}</p>${tr}</div></div></div>`;
     return `<div class="ln${b.t==='n'?' n':''}${q}" data-k="${k}"${V.edit&&V.ev==='view'&&b.t==='p'?` data-la="lspk" data-v="${k}"`:''}><p${latC(b.txt)}>${inl(qx(dq(b.txt))).replace(/\u0002/g,'<span class="qt">').replace(/\u0003/g,'</span>')}</p>${tr}</div>`}).join('')}
 function runMark(set,cls){const els=[...document.querySelectorAll('#lg .ln')];
@@ -1143,12 +1150,43 @@ function lineSpeaker(k,name){const raw=V.text||'',B=parse(raw),b=B[k];if(!b||b.t
   let n=0;for(let i=0;i<k;i++)if(B[i].t==='p'&&B[i].txt===b.txt)n++;
   const ls=raw.split('\n');let hit=-1;for(let i=0;i<ls.length;i++){if(ls[i].trim()===b.txt){if(!n){hit=i;break}n--}}
   if(hit<0)return false;ls[hit]=ls[hit].match(/^\s*/)[0]+name+' | '+ls[hit].trim();V.text=ls.join('\n');const ta=$('#lraw');if(ta)ta.value=V.text;if(bT)clearTimeout(bT);commitBody();return true}
-function lineSheet(k){const m=byLog(V.id);if(!m||V.text==null)return;const b=parse(V.text)[k];if(!b||b.t!=='p')return;
-  sheet(`<h2>누가 말했나요?</h2><p class="hint" style="margin-top:0">${esc(b.txt.length>80?b.txt.slice(0,80)+'…':b.txt)}</p>${charRows('','',m)}
+/* 원문에서 k번째 블록(문단)이 있는 줄 찾기 */
+function rawLineOf(ls,B,k){const b=B[k];let n=0;for(let i=0;i<k;i++)if(B[i].t===b.t&&B[i].txt===b.txt)n++;
+  for(let i=0;i<ls.length;i++){if(ls[i].trim()===b.txt){if(!n)return i;n--}}return -1}
+function setRaw(t){V.text=t;const ta=$('#lraw');if(ta)ta.value=t;if(bT)clearTimeout(bT);commitBody()}
+const ROWS=(a)=>a.map(r=>`<button class="wrow lsrow" data-c="${r.c}"${r.off?' disabled':''}><span><b>${r.t}</b><small>${r.s}</small></span>${r.go?'<em class="lsgo">›</em>':''}</button>`).join('');
+const cut=t=>esc(t.length>80?t.slice(0,80)+'…':t);
+/* 대사 아닌 줄을 눌렀을 때: 위 대사의 번역으로 / 누가 말했나요 › */
+function lineSheet(k){const m=byLog(V.id);if(!m||V.text==null)return;const B=parse(V.text),b=B[k];if(!b||b.t!=='p')return;
+  const pv=B[k-1],ok=isQ(pv),pn=ok?(pv.t==='d'?esc(dispName(m,pv.who))+' · ':'')+'“'+cut(pv.txt.replace(/^["“「『]|["”」』]$/g,''))+'”':'';
+  const rows=[{c:'tr',t:'위 대사의 번역으로',s:ok?pn+' 아래에 붙어요':'바로 위가 대사일 때만 돼요',off:!ok},{c:'who',t:'누가 말했나요',s:'인물을 골라 대사로 바꿔요',go:1}];
+  if(b.tr)rows.push({c:'untr',t:'번역 떼기',s:'번역을 아래 보통 문단으로 돌려놔요'});
+  sheet(`<p class="hint" style="margin:0 0 6px">“${cut(b.txt)}”</p><div class="lsrows">${ROWS(rows)}</div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
+    e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;if(c==='no'){closeSheet();return}
+      if(c==='who'){whoSheet(k);return}
+      if(c==='untr'){closeSheet();if(untrLine(k))drawPrev();return}
+      if(c==='tr'){closeSheet();if(trLine(k)){drawPrev();toast('번역으로 붙였어요')}else toast('원문에서 이 줄을 찾지 못했어요. 원문 탭에서 줄을 <sub>( )</sub>로 감싸 주세요')}})}
+function whoSheet(k){const m=byLog(V.id),b=parse(V.text||'')[k];if(!m||!b)return;
+  sheet(`<h2 style="display:flex;align-items:center;gap:6px"><button class="lsback" data-c="back" aria-label="뒤로">‹</button>누가 말했나요?</h2><p class="hint" style="margin-top:0">“${cut(b.txt)}”</p>${charRows('','',m)}
     <p class="hint">원문 이 줄 앞에 ‘이름 | ’을 붙여서 대사로 바꿔요.</p><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
-    e=>{if((e.target.closest('[data-c]')||{}).dataset?.c==='no'){closeSheet();return}
+    e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();return}if(c==='back'){lineSheet(k);return}
       const p=e.target.closest('[data-wc]');if(!p)return;const ch=byId(p.dataset.wc);if(!ch)return;closeSheet();
       if(lineSpeaker(k,ch.name)){drawPrev();toast(`${ch.name}의 대사로 바꿨어요`)}else toast('원문에서 이 줄을 찾지 못했어요. 원문 탭에서 줄 앞에 ‘이름 | ’을 붙여 주세요')})}
+/* 번역 달린 대사를 눌렀을 때 */
+function trSheet(k){const m=byLog(V.id);if(!m||V.text==null)return;const b=parse(V.text)[k];if(!b||!b.tr)return;
+  sheet(`<p class="hint" style="margin:0 0 6px">${b.t==='d'?esc(dispName(m,b.who))+' · ':''}${cut(b.txt)}<br>${cut(b.tr)}</p><div class="lsrows">${ROWS([{c:'untr',t:'번역 떼기',s:'번역을 아래 보통 문단으로 돌려놔요'}])}</div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
+    e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(c==='untr'&&untrLine(k))drawPrev()})}
+function trLine(k){const raw=V.text||'',B=parse(raw),b=B[k];if(!b||b.t!=='p'||!isQ(B[k-1]))return false;const ls=raw.split('\n'),i=rawLineOf(ls,B,k);if(i<0)return false;
+  const t=b.txt.replace(/^[(（]\s*([\s\S]*?)\s*[)）]$/,'$1');ls[i]=ls[i].match(/^\s*/)[0]+'<sub>('+t+')</sub>';setRaw(ls.join('\n'));return true}
+const rxq=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
+function untrLine(k){const raw=V.text||'',B=parse(raw),b=B[k];if(!b||!b.tr){return false}
+  let n=0;for(let i=0;i<k;i++)if(B[i].txt===b.txt)n++;let at=-1,from=0;while((at=raw.indexOf(b.txt,from))>=0){if(!n)break;n--;from=at+1}
+  let t=raw,pos=at<0?0:at+b.txt.length,ok=true;
+  for(const seg of b.tr.split('\n')){const x=rxq(seg.trim());if(!x)continue;
+    const re=new RegExp('(?:[ \\t]*<br\\s*/?>)?[ \\t]*(?:<sub>\\s*[(（]?\\s*'+x+'\\s*[)）]?\\s*</?sub>|[(（]\\s*'+x+'\\s*[)）])','g');re.lastIndex=pos;const mm=re.exec(t);
+    if(!mm){ok=false;continue}const nl=mm.index&&t[mm.index-1]!=='\n'?'\n':'';t=t.slice(0,mm.index)+nl+seg.trim()+t.slice(mm.index+mm[0].length);pos=mm.index+seg.length+nl.length}
+  if(t===raw){toast('원문에서 번역을 찾지 못했어요. 원문 탭에서 고쳐 주세요');return false}
+  setRaw(t);toast(ok?'번역을 뗐어요':'일부만 뗐어요. 나머지는 원문 탭에서 고쳐 주세요');return true}
 function pageSheet(m){const its=[],seen=new Set(),add=it=>{if(it&&!seen.has(it.id)){seen.add(it.id);its.push(it)}};
   m.refs.forEach(r=>{const it=byId(r);if(!it)return;add(it);if(it.kind==='pair')it.members.forEach(x=>x.ref&&add(byId(x.ref)))});
   if(!its.length){toast('먼저 이 로그에 캐릭터나 페어를 연결해 주세요');return}
@@ -1178,7 +1216,10 @@ function renameSheet(w){const m=byLog(V.id);let scope=m.alias&&m.alias[w]?'log':
   setTimeout(()=>{const i=$('#lren');i&&i.focus()},60)}
 function commitBody(){bT=0;if(!V||V.text==null)return;const m=byLog(V.id);if(!m)return;setBody(m,V.text);touch(m);svst('자동 저장됨');cnt();const s=$('#lsugw');if(s)s.innerHTML=sugHtml(m)}
 function flushBody(){if(bT){clearTimeout(bT);commitBody()}}
-function remapQuotes(m,B){const P=B.map(plain);m.quotes.forEach(q=>{const key=q.h||q.t;if(q.k>=0&&P[q.k]===key)return;let j=P.indexOf(key);if(j<0){const h=key.slice(0,30);j=h?P.findIndex(p=>p.startsWith(h)):-1}q.k=j})}
+const qn=s=>str(s).replace(/[\s()（）]/g,'');
+function remapQuotes(m,B){const P=B.map(plain),N=P.map(qn);m.quotes.forEach(q=>{const key=q.h||q.t;if(q.k>=0&&P[q.k]===key)return;const nk=qn(key);if(q.k>=0&&N[q.k]===nk)return;let j=P.indexOf(key);if(j<0)j=N.indexOf(nk);if(j<0){const h=key.slice(0,30),hn=nk.slice(0,24);j=h?P.findIndex(p=>p.startsWith(h)):-1;if(j<0&&hn)j=N.findIndex(p=>p.startsWith(hn))}q.k=j})}
+/* 읽는 방식이 바뀌어 밑줄 자리가 어긋났으면 조용히 맞춰요 */
+function healQuotes(m,B){if(!B||!m.quotes.length)return;const P=B.map(plain);if(m.quotes.every(q=>q.k<0||P[q.k]===(q.h||q.t)))return;const b4=JSON.stringify(m.quotes.map(q=>q.k));remapQuotes(m,B);if(JSON.stringify(m.quotes.map(q=>q.k))!==b4)touch(m)}
 function finishEdit(silent){flushBody();const m=byLog(V.id);if(!m)return;
   if(!m.title.trim()&&!m.memo.trim()&&!m.refs.length&&!m.tags.length&&!V.text&&!V.noBody){delLog(m.id);if(!silent){goBack();toast('빈 로그라 저장하지 않았어요')}return}
   if(V.text!=null&&V.text!==V.text0&&m.quotes.length){remapQuotes(m,parse(V.text));touch(m)}
@@ -1328,6 +1369,7 @@ function onClick(e){
     case 'ren':renameSheet(b.dataset.v);break;
     case 'who':if(V.edit)whoSheet(b.dataset.v);break;
     case 'lspk':if(V.edit)lineSheet(+b.dataset.v);break;
+    case 'ltr':if(V.edit)trSheet(+b.dataset.v);break;
     case 'qpage':pageSheet(m);break;
     case 'tab':V.tab=b.dataset.v;V.sel=-1;paintLog(m);$('#lg').scrollTop=0;break;
     case 'lq':{const k=+b.dataset.v;if(k<0){toast('본문에서 이 밑줄을 찾지 못했어요');break}V.tab='body';V.sel=-1;paintLog(m);scrollK(k);break}
