@@ -1462,7 +1462,7 @@ function akaSplit(v){return v.split(/[,，、\n]/).map(x=>x.trim()).filter(Boole
 function akaSheet(i,back){const L=arr(i.aka).slice();
   const draw=()=>{sheet(`<h2>지칭어</h2><p class="hint" style="margin-top:0">로그에서 ‘${esc(i.name||'이 캐릭터')}’를 이렇게 부르면 같은 사람으로 알아봐요. 모든 로그에 쓰여요.</p>
     <div class="akch">${L.map((a,n)=>`<span class="akc">${esc(a)}<button class="x" data-c="rm" data-v="${n}" aria-label="${esc(a)} 빼기">×</button></span>`).join('')}</div>
-    <div class="akadd"><input class="in" id="akIn" placeholder="예: 치프, 그 남자" maxlength="60" autocomplete="off"><button class="btn" data-c="add">추가</button></div>
+    <div class="akadd"><input class="in" id="akIn" placeholder="예: 선배, 그 사람" maxlength="60" autocomplete="off"><button class="btn" data-c="add">추가</button></div>
     <p class="hint">대사 이름표, 메시지 보낸 사람, 연결 추천에 쓰여요. 쉼표로 여러 개를 한 번에 넣을 수 있어요.</p><div class="btns">${back?'<button class="btn" data-c="back">뒤로</button>':''}<button class="btn pri" data-c="ok">완료</button></div>`,e=>{
       const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
       if(c==='rm'){L.splice(+b.dataset.v,1);draw();return}
