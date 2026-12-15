@@ -15,7 +15,7 @@ const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const fmtD=s=>s?s.replace(/-/g,'.'):'';
 const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)?s:'';
-const normQ=q=>({id:str(q.id)||uid(),k:Number.isFinite(+q.k)?+q.k:-1,n:Math.max(1,Math.min(200,+q.n||1)),h:str(q.h).slice(0,1200),t:str(q.t).slice(0,4000),at:+q.at||Date.now(),...(/^#[0-9a-f]{6}$/i.test(q.c||'')?{c:q.c}:{}),...(q.y==='hl'||q.y==='fill'?{y:q.y}:{}),...(Number.isFinite(+q.s)&&q.s!==null&&q.s!==undefined&&+q.s>=0?{s:+q.s,e:Math.max(0,+q.e||0)}:{})});
+const normQ=q=>({id:str(q.id)||uid(),k:Number.isFinite(+q.k)?+q.k:-1,n:Math.max(1,Math.min(200,+q.n||1)),h:str(q.h).slice(0,1200),t:str(q.t).slice(0,4000),at:+q.at||Date.now(),...(/^#[0-9a-f]{6}$/i.test(q.c||'')||q.c==='g'?{c:q.c}:{}),...(q.y==='hl'||q.y==='fill'?{y:q.y}:{}),...(Number.isFinite(+q.s)&&q.s!==null&&q.s!==undefined&&+q.s>=0?{s:+q.s,e:Math.max(0,+q.e||0)}:{})});
 const normPics=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k,v])=>/^\d{1,4}$/.test(k)&&typeof v==='string'&&(/^[a-z0-9]{4,40}$/.test(v)||v.startsWith('data:image/'))).slice(0,300));
 function normM(m){m=m||{};return {id:str(m.id)||uid(),title:str(m.title).slice(0,200),date:okDate(str(m.date)),
   tags:[...new Set(arr(m.tags).map(str).filter(Boolean))].slice(0,30),memo:str(m.memo).slice(0,4000),
@@ -1012,12 +1012,12 @@ function runMark(set,cls){const els=[...document.querySelectorAll('#lg .ln')];
   els.forEach(el=>{if(!el.classList.contains(cls))return;const pv=el.previousElementSibling,nx=el.nextElementSibling,pOn=pv&&pv.classList.contains(cls),nOn=nx&&nx.classList.contains(cls),r=el.getBoundingClientRect();
     if(pOn)el.style.setProperty('--xt',Math.max(0,(r.top-pv.getBoundingClientRect().bottom)/2+.5)+'px');else el.classList.add('xs-t');
     if(nOn)el.style.setProperty('--xb',Math.max(0,(nx.getBoundingClientRect().top-r.bottom)/2+.5)+'px');else el.classList.add('xs-b')})}
-const ulq=()=>{const q=U.ulq||{};return {y:q.y==='hl'||q.y==='fill'?q.y:(LK.ul==='hl'?'hl':'fill'),c:okHex(q.c)?q.c:(q.c===''?'':(okHex(LK.ulc)?LK.ulc:''))}};
+const ulq=()=>{const q=U.ulq||{};return {y:q.y==='hl'||q.y==='fill'?q.y:(LK.ul==='hl'?'hl':'fill'),c:okHex(q.c)?q.c:(q.c===''||q.c==='g'?'g':(okHex(LK.ulc)?LK.ulc:''))}};
 const qSw=c=>okHex(c)?c:'color-mix(in srgb,var(--ink) 22%,var(--bg))';
 function qTarget(m){if(!V||!m)return [];if(V.ns){const h=nsHit(m);return h?[h]:[]}const ks=selKeys();return m.quotes.filter(q=>q.k>=0&&q.s==null&&ks.some(k=>k>=q.k&&k<q.k+(q.n||1)))}
 function ulPop(m,cur,has){let p=$('#lulp');if(!p){p=document.createElement('div');p.id='lulp';p.className='lulp';$('#lg').appendChild(p)}
   const cs=ULP.map(x=>x[0]).concat((U.ulx||[]).filter(okHex));const y=cur.y||(LK.ul==='hl'?'hl':'fill');
-  p.innerHTML=`<div class="seg">${[['fill','칠'],['hl','형광펜']].map(([v,t])=>`<button class="${y===v?'on':''}" data-la="ulqy" data-v="${v}">${t}</button>`).join('')}</div>${cs.map(c=>`<button class="ulc${(cur.c||'')===c?' on':''}" data-la="ulqc" data-v="${c}" style="background:${qSw(c)}" aria-label="밑줄 색"></button>`).join('')}`;p.dataset.has=has?'1':''}
+  p.innerHTML=`<div class="seg">${[['fill','칠'],['hl','형광펜']].map(([v,t])=>`<button class="${y===v?'on':''}" data-la="ulqy" data-v="${v}">${t}</button>`).join('')}</div>${cs.map(c=>`<button class="ulc${(cur.c==='g'?'':cur.c||'')===c?' on':''}" data-la="ulqc" data-v="${c}" style="background:${qSw(c)}" aria-label="밑줄 색"></button>`).join('')}`;p.dataset.has=has?'1':''}
 function markSel(){if(!V)return;
   const bar=$('#lsel'),tabs=$('#lpill');if(!bar)return;const m=byLog(V.id);
   if(V.sel<0||!V.B||!V.ss||!V.ss.size){V.sel=-1;V.ss=null;V.sr=false;runMark(new Set(),'sel');bar.hidden=true;if(tabs)tabs.hidden=false;const pp=$('#lulp');if(pp)pp.remove();return}
@@ -1498,7 +1498,7 @@ function onClick(e){
     case 'tab':V.tab=b.dataset.v;V.sel=-1;paintLog(m);$('#lg').scrollTop=0;break;
     case 'lq':{const k=+b.dataset.v;if(k<0){toast('본문에서 이 밑줄을 찾지 못했어요');break}V.tab='body';V.sel=-1;paintLog(m);scrollK(k);break}
     case 'ulqy':case 'ulqc':{const tg=qTarget(m),k=a==='ulqy'?'y':'c',v=b.dataset.v;
-      if(tg.length){tg.forEach(q=>{q[k]=v;if(!q.c)delete q.c});touch(m);const keep={ns:V.ns,ss:V.ss,sel:V.sel,sa:V.sa},y=$('#lg').scrollTop;paintLog(m);$('#lg').scrollTop=y;Object.assign(V,keep);markSel();toast('밑줄 색을 바꿨어요');break}
+      if(tg.length){tg.forEach(q=>{q[k]=k==='c'&&v===''?'g':v;if(!q.c)delete q.c});touch(m);const keep={ns:V.ns,ss:V.ss,sel:V.sel,sa:V.sa},y=$('#lg').scrollTop;paintLog(m);$('#lg').scrollTop=y;Object.assign(V,keep);markSel();toast('밑줄 색을 바꿨어요');break}
       U.ulq=Object.assign(ulq(),{[k]:v});saveU();markSel();break}
     case 'qtog':if(V.ns){const n=V.ns,h=nsHit(m);if(h){m.quotes=m.quotes.filter(q=>q!==h);toast('밑줄을 지웠어요')}else{m.quotes.push(normQ(Object.assign({k:n.ks[0],n:n.ks.length,s:n.s,e:n.e,h:plain(V.B[n.ks[0]]),t:n.t},ulq())));toast('밑줄을 그었어요')}touch(m);V.ns=null;V.sel=-1;V.ss=null;getSelection().removeAllRanges();const y=$('#lg').scrollTop;paintLog(m);$('#lg').scrollTop=y;break}{const ks=selKeys(),inQ=q=>q.k>=0&&ks.some(k=>k>=q.k&&k<q.k+(q.n||1));
       const qs=new Set(m.quotes.flatMap(q=>q.k<0||q.s!=null?[]:Array.from({length:q.n||1},(_,i)=>q.k+i)));
