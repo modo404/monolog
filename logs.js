@@ -324,6 +324,10 @@ const CSS=`
 .wrow{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 2px;font:inherit;color:var(--ink);text-align:left}.wrow span{display:flex;flex-direction:column;flex:1;min-width:0}.wrow b{font-weight:500;font-size:14.5px}.wrow small{font-size:11.5px;color:var(--mute)}.wrow em{font-style:normal;font-size:11.5px;color:var(--mute);flex:none}.wls{max-height:46vh;overflow:auto}
 button.lav.lqm{width:26px;height:26px;border:1.5px dashed var(--mute);background:none;color:var(--mute);font:600 13px/1 inherit;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;border-radius:50%;cursor:pointer}
 #lprev .ln[data-la]{cursor:pointer}
+.cpk{display:flex;align-items:center;gap:14px;padding:2px 0 4px}.cpkav{flex:none;display:inline-flex}.cpkt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.cpkt b{font-size:19px;line-height:1.3}.cpkt span{color:var(--mute);font-size:13.5px}.cpkt small{color:var(--mute);font-size:12.5px;margin-top:2px}
+.cpkp{display:flex;gap:6px;overflow-x:auto;margin:12px 0 0;scrollbar-width:none}.cpkp button{flex:none;border:0;padding:0;background:none;cursor:pointer}.cpkp img{width:56px;height:74px;object-fit:cover;border-radius:6px;display:block}
+.cpkc{margin:12px 0 0;font-size:14px}
 .lgo{cursor:pointer}.lref[data-la]{cursor:pointer}
 .lavb{border:0;background:none;padding:0;display:inline-flex;cursor:pointer;border-radius:50%}
 .lmsg{display:flex;flex-direction:column;margin:calc(var(--lgap) + 10px) 0;--mbl:color-mix(in srgb,var(--ink) 9%,var(--bg));--mbr:var(--ink);--mbrt:var(--bg);--mblt:var(--ink)}
@@ -994,7 +998,7 @@ function bodyHtml(m){
     if(b.t==='h'){prev='';return `<div class="ln lh" data-k="${k}"><div class="lhtml">${b.html}</div></div>`}
     if(b.t==='pic'){prev='';return picHtml(m,b,k)}prev=g;
     const tr=b.tr?`<p class="tr${latP(b.tr)}">${inl(trx(qx(b.tr)))}</p>`:'';
-    if(b.t==='d'){const nm=V.sample?b.who:dispName(m,b.who),c=sp(b.who)||(nm!==b.who?sp(nm):null),wc=c&&cardCol(c),rt=bubs&&b.who===rightW?' rt':'',ed=V.edit&&V.ev==='view',go=c&&!V.edit&&!V.sample?` data-open="${esc(c.id)}"`:'';return `<div class="ln d${q}${rt}" data-k="${k}"${wc?` style="--wc:${wc}"`:''}${ed?` data-la="ltr" data-v="${k}"`:''}>${c?(ed?`<button class="lavb" data-la="who" data-v="${esc(b.who)}" aria-label="누구인지 바꾸기">${av(c,26)}</button>`:go?av(c,26).replace('<i class="lav"',`<i class="lav lgo"${go} role="button" aria-label="${esc(nm)} 페이지"`):av(c,26)):ed?`<button class="lav lqm" data-la="who" data-v="${esc(b.who)}" aria-label="누구인지 고르기">?</button>`:`<i class="lav" style="width:26px;height:26px;${paint('')}"></i>`}<div class="dw">${ed?`<button class="who ren" data-la="who" data-v="${esc(b.who)}">${esc(nm)}</button>`:go?`<span class="who lgo"${go} role="button">${esc(nm)}</span>`:`<span class="who">${esc(nm)}</span>`}<div class="dt"><p${latC(b.txt)}>${inl(qx(b.txt))}</p>${tr}</div></div></div>`}
+    if(b.t==='d'){const nm=V.sample?b.who:dispName(m,b.who),c=sp(b.who)||(nm!==b.who?sp(nm):null),wc=c&&cardCol(c),rt=bubs&&b.who===rightW?' rt':'',ed=V.edit&&V.ev==='view',go=c&&!V.edit&&!V.sample?` data-la="cpeek" data-v="${esc(c.id)}"`:'';return `<div class="ln d${q}${rt}" data-k="${k}"${wc?` style="--wc:${wc}"`:''}${ed?` data-la="ltr" data-v="${k}"`:''}>${c?(ed?`<button class="lavb" data-la="who" data-v="${esc(b.who)}" aria-label="누구인지 바꾸기">${av(c,26)}</button>`:go?av(c,26).replace('<i class="lav"',`<i class="lav lgo"${go} role="button" aria-label="${esc(nm)} 페이지"`):av(c,26)):ed?`<button class="lav lqm" data-la="who" data-v="${esc(b.who)}" aria-label="누구인지 고르기">?</button>`:`<i class="lav" style="width:26px;height:26px;${paint('')}"></i>`}<div class="dw">${ed?`<button class="who ren" data-la="who" data-v="${esc(b.who)}">${esc(nm)}</button>`:go?`<span class="who lgo"${go} role="button">${esc(nm)}</span>`:`<span class="who">${esc(nm)}</span>`}<div class="dt"><p${latC(b.txt)}>${inl(qx(b.txt))}</p>${tr}</div></div></div>`}
     if(V.edit&&V.ev==='view'&&b.t==='p'&&/^["“「『]/.test(b.txt))return `<div class="ln d lnp${q}" data-k="${k}" data-la="lspk" data-v="${k}"><button class="lav lqm" data-la="lspk" data-v="${k}" aria-label="말한 사람 고르기">?</button><div class="dw"><div class="dt"><p${latC(b.txt)}>${inl(qx(b.txt))}</p>${tr}</div></div></div>`;
     return `<div class="ln${b.t==='n'?' n':''}${q}" data-k="${k}"${V.edit&&V.ev==='view'&&b.t==='p'?` data-la="lspk" data-v="${k}"`:''}><p${latC(b.txt)}>${inl(qx(dq(b.txt))).replace(/\u0002/g,'<span class="qt">').replace(/\u0003/g,'</span>')}</p>${tr}</div>`}).join('')}
 /* 메시지 말풍선: 같은 사람이 이어 보낸 건 한 묶음, 묶음 끝 말풍선에 꼬리 */
@@ -1285,6 +1289,16 @@ function refSheet(o,id){const c=byId(id);if(!o||!c)return;const L=((o.aka||{})[i
       if(k==='ok'){addIn();const ch=commit();closeSheet();drawRefs();if(V&&V.edit)drawPrev();if(ch)toast('지칭어를 저장했어요')}});
     const n=$('#akIn');n.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#sheet [data-c=add]').click()}}};
   draw()}
+/* 읽기 화면에서 얼굴·이름을 눌렀을 때: 작은 카드 → 페이지 보기 */
+function peekSheet(id){const c=byId(id);if(!c)return;const np=!!c.npc,ak=Array.isArray(c.aka)?c.aka:[],nl=countFor(id),pr=store.items.filter(p=>p.kind==='pair'&&p.members.some(x=>x.ref===id)).length;
+  const pics=np&&typeof npcPics==='function'?npcPics(c):[],meta=[c.org?esc(c.org):'',ak.length?'지칭어 '+ak.map(esc).join(', '):''].filter(Boolean).join(' · ');
+  const cnt=[nl?'로그 '+nl+'편':'',pr?'페어 '+pr:''].filter(Boolean).join(' · ');
+  sheet(`<div class="cpk"><span class="cpkav">${av(c,56)}</span><div class="cpkt"><b>${esc(titleOf(c)||'이름 없음')}</b>${c.sub?`<span>${esc(c.sub)}</span>`:''}${meta?`<small>${meta}</small>`:''}</div></div>
+    ${pics.length>1?`<div class="cpkp">${pics.slice(0,8).map((x,n)=>`<button data-c="pic" data-v="${n}"><img src="${esc(x.img)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}
+    ${cnt?`<p class="cpkc">${cnt}</p>`:''}<div class="btns"><button class="btn" data-c="no">닫기</button><button class="btn pri" data-c="go">${np?'자세히':'페이지 보기'} ›</button></div>`,
+    e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;if(k==='no'){closeSheet();return}
+      if(k==='pic'){closeSheet();window.showPics&&showPics(id,+b.dataset.v);return}
+      if(k==='go'){closeSheet();const t=document.createElement('button');t.dataset.open=id;t.hidden=true;document.body.appendChild(t);t.click();t.remove()}})}
 function trLine(k){const raw=V.text||'',B=parse(raw),b=B[k];if(!b||b.t!=='p'||!isQ(B[k-1]))return false;const ls=raw.split('\n'),i=rawLineOf(ls,B,k);if(i<0)return false;
   const t=b.txt.replace(/^[(（]\s*([\s\S]*?)\s*[)）]$/,'$1');ls[i]=ls[i].match(/^\s*/)[0]+'<sub>('+t+')</sub>';setRaw(ls.join('\n'));return true}
 const rxq=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
@@ -1496,6 +1510,7 @@ function onClick(e){
     case 'qclose':if(V.ns){V.ns=null;getSelection().removeAllRanges()}V.sel=-1;markSel();break;
     case 'pick':pickSheet();break;
     case 'refsh':refSheet(curObj(),b.dataset.v);break;
+    case 'cpeek':peekSheet(b.dataset.v);break;
     case 'unref':{const o=curObj();o.refs=o.refs.filter(x=>x!==b.dataset.v);touchCur(o);drawRefs();break}
     case 'sug':if(!m.refs.includes(b.dataset.v))m.refs.push(b.dataset.v);cleanRefs(m);touch(m);drawRefs();break;
     case 'sugsr':{const x=bySr(b.dataset.v);if(!x)break;if(!x.logs.includes(m.id))x.logs.push(m.id);srInherit(m,x);touchSr(x);touch(m);drawRefs();const el=$('#lgsr');if(el)el.innerHTML=srEdLine(m);toast(`‘${x.title||'시리즈'}’ ${srLogs(x).indexOf(m.id)+1}화로 넣었어요`);break}
