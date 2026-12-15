@@ -571,6 +571,7 @@ html.ovs *::-webkit-scrollbar,html.ovs::-webkit-scrollbar{width:0!important;back
 *{-webkit-tap-highlight-color:transparent}#grid [data-open],#grid [data-log],#grid [data-sr],#rost button,.spine,.shl{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.nfs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}.nfs::-webkit-scrollbar{display:none}.nfs button{flex:none;border:1px solid var(--line);background:none;border-radius:14px;padding:5px 11px;font-family:inherit;font-size:13px;color:var(--ink)}.nfs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.nfs .nfa{color:var(--mute);border-style:dashed}.akch{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 10px}.akch:empty{display:none}
 .akc{display:inline-flex;align-items:center;gap:4px;font-size:15px}.akc .x{width:20px;height:20px;border:0;background:none;color:var(--mute);font-size:14px;cursor:pointer}
 .akadd{display:flex;gap:8px}.akadd .in{flex:1;min-width:0}.akadd .btn{flex:none;padding:0 18px}
+.nak{margin-bottom:14px}.nak .on span{opacity:.6;margin-left:6px}
 </style>
 </head>
 <body>
@@ -1400,8 +1401,8 @@ function npcEdit(i){
   const again=()=>npcEdit(i);
   sheet(`<h2>상대 고치기</h2><div class="npe">
     <div class="nph2"><div class="npa"><button class="npav" data-c="img" aria-label="${i.img?'사진 바꾸기':'사진 고르기'}">${avOf(i)}</button><div class="npl">${i.img?'<button data-c="img">바꾸기</button><button data-c="fpos">위치</button><button data-c="noimg" class="warn">빼기</button>':'<button data-c="img">사진 고르기</button>'}</div></div><div class="npn"><label>이름</label><input class="in" data-f="name" value="${esc(i.name)}" placeholder="이름"><label>한 줄 소개</label><input class="in" data-f="sub" value="${esc(i.sub)}" placeholder="예: 기사단장, 무뚝뚝함"></div></div>
-    <label>사진 더 넣기 <span style="font-weight:400">· 로그에서 얼굴을 누르면 넘겨 볼 수 있어요</span></label><div class="nstrip">${arr(i.pics).map((x,n)=>`<button data-c="pv" data-v="${n}"><img src="${esc(x.img)}" alt=""><span class="rm" data-c="prm" data-v="${n}" aria-label="사진 빼기">×</span></button>`).join('')}<button class="mo" data-c="padd" aria-label="사진 넣기">+</button></div>
-    <label>지칭어</label><button class="nfa" data-c="naka" style="margin-bottom:12px">${akaLbl(i)} ›</button>
+    <label>사진 더 넣기 <span style="font-weight:400">· 로그에서 얼굴을 누르면 카드에서 넘겨 봐요</span></label><div class="nstrip">${arr(i.pics).map((x,n)=>`<button data-c="pv" data-v="${n}"><img src="${esc(x.img)}" alt=""><span class="rm" data-c="prm" data-v="${n}" aria-label="사진 빼기">×</span></button>`).join('')}<button class="mo" data-c="padd" aria-label="사진 넣기">+</button></div>
+    <label>지칭어 <span style="font-weight:400">· 로그에서 이렇게 불러도 ${esc(i.name||'이 상대')}로 알아봐요</span></label><div class="nfs nak">${arr(i.aka).map((a,n)=>`<button class="on" data-c="akrm" data-v="${n}" aria-label="${esc(a)} 빼기">${esc(a)}<span>×</span></button>`).join('')}<button class="nfa" data-c="akadd">+ 지칭어</button></div>
     <label>폴더 · 소속</label><div class="nfs"><button class="nfa" data-c="nfold">+ 새 폴더</button>${[...store.folders].sort((a,b)=>(i.folders.includes(b.id)?1:0)-(i.folders.includes(a.id)?1:0)).map(f=>`<button class="${i.folders.includes(f.id)?'on':''}" data-c="ftog" data-v="${esc(f.id)}">${esc(f.name)}</button>`).join('')}</div>
     <input class="in" data-f="org" id="nOrg" value="${esc(i.org)}" placeholder="소속 (선택)" autocomplete="off" style="margin-top:8px"><div class="nsug" id="nSug" hidden></div>
     <label>짧은 정보</label>${i.np.map(prow).join('')}<button class="addin" data-c="radd">+ 항목</button>
@@ -1414,7 +1415,8 @@ function npcEdit(i){
     if(c==='prm'){i.pics.splice(+b.dataset.v,1);touch();again();return}
     if(c==='pv'){viewer({imgs:i.pics.map(x=>({img:x.img,cap:''}))},+b.dataset.v);return}
     if(c==='padd'){imgTarget={k:'npcpics',id:i.id};galWait=Date.now();galIn.value='';galIn.click();return}
-    if(c==='naka'){akaSheet(i,()=>npcEdit(i));return}
+    if(c==='akrm'){const L=arr(i.aka).slice();L.splice(+b.dataset.v,1);i.aka=L;touch();npcEdit(i);return}
+    if(c==='akadd'){prompt2('지칭어','',v=>{const L=arr(i.aka).slice();akaSplit(v).forEach(x=>{if(!L.some(y=>y.toLowerCase()===x.toLowerCase())&&x!==i.name)L.push(x)});i.aka=L;touch();npcEdit(i)});return}
     if(c==='nfold'){prompt2('새 폴더 이름','',n=>{const nf={id:uid(),name:n};store.folders.push(nf);i.folders.push(nf.id);touch();npcEdit(i)});return}
     if(c==='img'){imgTarget={k:'npc',id:i.id};$('#imgIn').click();return}
     if(c==='noimg'){i.img='';i.thumb='';i.fp=null;touch();again();return}
