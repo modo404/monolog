@@ -568,7 +568,10 @@ html.ovs *::-webkit-scrollbar,html.ovs::-webkit-scrollbar{width:0!important;back
 .page .tl{font-size:13.5px}.page .mu .mr{font-size:13.5px}
 .ed .ptab dd input{font-size:14px}.ed .ptab dt input{font-size:10.5px}.ed .bub textarea{font-size:13.5px}
 .page .blk.sp{height:24px}
-*{-webkit-tap-highlight-color:transparent}#grid [data-open],#grid [data-log],#grid [data-sr],#rost button,.spine,.shl{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.nfs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}.nfs::-webkit-scrollbar{display:none}.nfs button{flex:none;border:1px solid var(--line);background:none;border-radius:14px;padding:5px 11px;font-family:inherit;font-size:13px;color:var(--ink)}.nfs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.nfs .nfa{color:var(--mute);border-style:dashed}</style>
+*{-webkit-tap-highlight-color:transparent}#grid [data-open],#grid [data-log],#grid [data-sr],#rost button,.spine,.shl{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.nfs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}.nfs::-webkit-scrollbar{display:none}.nfs button{flex:none;border:1px solid var(--line);background:none;border-radius:14px;padding:5px 11px;font-family:inherit;font-size:13px;color:var(--ink)}.nfs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.nfs .nfa{color:var(--mute);border-style:dashed}.akch{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 10px}.akch:empty{display:none}
+.akc{display:inline-flex;align-items:center;gap:4px;font-size:15px}.akc .x{width:20px;height:20px;border:0;background:none;color:var(--mute);font-size:14px;cursor:pointer}
+.akadd{display:flex;gap:8px}.akadd .in{flex:1;min-width:0}.akadd .btn{flex:none;padding:0 18px}
+</style>
 </head>
 <body>
 <aside class="drawer" id="drawer"><button class="bk" data-a="closeDrawer" aria-label="닫기"></button><div class="dpan" id="dpan"></div></aside>
@@ -902,7 +905,7 @@ function drawPage(keep){
     <div class="hcap">
       ${E?(pg.ver>0&&V?`<textarea class="pttl" data-p="i.vers.${pg.ver}.name" rows="1" placeholder="${esc(titleOf(i)||'이름')}">${esc(V.name||'')}</textarea><textarea class="psub" data-p="i.vers.${pg.ver}.sub" rows="1" placeholder="${esc(i.sub||'한 줄 소개')}">${esc(V.sub||'')}</textarea><p class="vnote">‘${esc(V.label)}’ 버전 이름·소개 · 비우면 ‘${esc(i.vers[0].label)}’ 것을 써요</p>`:`<textarea class="pttl" data-p="i.name" rows="1" placeholder="${isP?'페어 이름 (비우면 두 사람 이름)':'이름'}">${esc(i.name)}</textarea><textarea class="psub" data-p="i.sub" rows="1" placeholder="한 줄 소개">${esc(i.sub)}</textarea>`)
         :`<h1 class="pttl">${esc(titleOf(C)||'이름 없음')}</h1>${C.sub?`<p class="psub">${esc(C.sub)}</p>`:''}`}
-      <div class="pmeta">${showV?`<button class="vsel" data-a="vers">${esc(V.label)} ▾</button>`:''}${mem?`<span>${mem}</span>`:''}${E?`<button class="vsel" data-a="fold">${fold?'폴더 · '+fold:'폴더 없음'} ▾</button>${i.kind==='char'?`<button class="vsel" data-a="porg">${i.org?'소속 · '+esc(i.org):'소속 없음'} ▾</button>`:''}`:(fold||i.kind==='char'&&i.org?`<span>${[fold,i.kind==='char'?esc(i.org||''):''].filter(Boolean).join(' · ')}</span>`:'')}${!E&&window.LOGS&&LOGS.countFor(i.id)?`<button class="lnk" data-a="charlogs" data-v="${esc(i.id)}">로그 ${LOGS.countFor(i.id)}편</button>`:''}</div>
+      <div class="pmeta">${showV?`<button class="vsel" data-a="vers">${esc(V.label)} ▾</button>`:''}${mem?`<span>${mem}</span>`:''}${E?`<button class="vsel" data-a="fold">${fold?'폴더 · '+fold:'폴더 없음'} ▾</button>${i.kind==='char'?`<button class="vsel" data-a="porg">${i.org?'소속 · '+esc(i.org):'소속 없음'} ▾</button><button class="vsel" data-a="paka">${akaLbl(i)} ▾</button>`:''}`:(fold||i.kind==='char'&&i.org?`<span>${[fold,i.kind==='char'?esc(i.org||''):''].filter(Boolean).join(' · ')}</span>`:'')}${!E&&window.LOGS&&LOGS.countFor(i.id)?`<button class="lnk" data-a="charlogs" data-v="${esc(i.id)}">로그 ${LOGS.countFor(i.id)}편</button>`:''}</div>
     </div>
   </div>
   <div class="pbody">${LT?'<section class="plog tabv" id="plog"></section>':`<div class="blocks" id="blocks">${blocksHtml(T,E)}</div>`}
@@ -1398,6 +1401,7 @@ function npcEdit(i){
   sheet(`<h2>상대 고치기</h2><div class="npe">
     <div class="nph2"><div class="npa"><button class="npav" data-c="img" aria-label="${i.img?'사진 바꾸기':'사진 고르기'}">${avOf(i)}</button><div class="npl">${i.img?'<button data-c="img">바꾸기</button><button data-c="fpos">위치</button><button data-c="noimg" class="warn">빼기</button>':'<button data-c="img">사진 고르기</button>'}</div></div><div class="npn"><label>이름</label><input class="in" data-f="name" value="${esc(i.name)}" placeholder="이름"><label>한 줄 소개</label><input class="in" data-f="sub" value="${esc(i.sub)}" placeholder="예: 기사단장, 무뚝뚝함"></div></div>
     <label>사진 더 넣기 <span style="font-weight:400">· 로그에서 얼굴을 누르면 넘겨 볼 수 있어요</span></label><div class="nstrip">${arr(i.pics).map((x,n)=>`<button data-c="pv" data-v="${n}"><img src="${esc(x.img)}" alt=""><span class="rm" data-c="prm" data-v="${n}" aria-label="사진 빼기">×</span></button>`).join('')}<button class="mo" data-c="padd" aria-label="사진 넣기">+</button></div>
+    <label>지칭어</label><button class="nfa" data-c="naka" style="margin-bottom:12px">${akaLbl(i)} ›</button>
     <label>폴더 · 소속</label><div class="nfs"><button class="nfa" data-c="nfold">+ 새 폴더</button>${[...store.folders].sort((a,b)=>(i.folders.includes(b.id)?1:0)-(i.folders.includes(a.id)?1:0)).map(f=>`<button class="${i.folders.includes(f.id)?'on':''}" data-c="ftog" data-v="${esc(f.id)}">${esc(f.name)}</button>`).join('')}</div>
     <input class="in" data-f="org" id="nOrg" value="${esc(i.org)}" placeholder="소속 (선택)" autocomplete="off" style="margin-top:8px"><div class="nsug" id="nSug" hidden></div>
     <label>짧은 정보</label>${i.np.map(prow).join('')}<button class="addin" data-c="radd">+ 항목</button>
@@ -1410,6 +1414,7 @@ function npcEdit(i){
     if(c==='prm'){i.pics.splice(+b.dataset.v,1);touch();again();return}
     if(c==='pv'){viewer({imgs:i.pics.map(x=>({img:x.img,cap:''}))},+b.dataset.v);return}
     if(c==='padd'){imgTarget={k:'npcpics',id:i.id};galWait=Date.now();galIn.value='';galIn.click();return}
+    if(c==='naka'){akaSheet(i,()=>npcEdit(i));return}
     if(c==='nfold'){prompt2('새 폴더 이름','',n=>{const nf={id:uid(),name:n};store.folders.push(nf);i.folders.push(nf.id);touch();npcEdit(i)});return}
     if(c==='img'){imgTarget={k:'npc',id:i.id};$('#imgIn').click();return}
     if(c==='noimg'){i.img='';i.thumb='';i.fp=null;touch();again();return}
@@ -1449,6 +1454,23 @@ function orgSheet(i,back){const cs=store.items.filter(x=>x.kind==='char'&&!x.npc
     const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(c==='s'){$('#orgI').value=b.dataset.v;return}
     i.org=c==='clr'?'':$('#orgI').value.trim();i.updated=Date.now();save(true);closeSheet();render();if(pg&&pg.id===i.id)drawPage(true);toast(i.org?`소속: ${i.org}`:'소속을 비웠어요')});
   const inp=$('#orgI');inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#sheet [data-c=ok]').click()}}}
+/* 지칭어: 로그에서 이 캐릭터를 부르는 다른 말 (대사 이름표·메시지 보낸 사람·연결 추천) */
+const akaLbl=i=>{const a=arr(i.aka);return a.length?'지칭어 · '+esc(a[0])+(a.length>1?' 외 '+(a.length-1):''):'지칭어 없음'};
+function akaSplit(v){return v.split(/[,，、\n]/).map(x=>x.trim()).filter(Boolean).map(x=>x.slice(0,30))}
+function akaSheet(i,back){const L=arr(i.aka).slice();
+  const draw=()=>{sheet(`<h2>지칭어</h2><p class="hint" style="margin-top:0">로그에서 ‘${esc(i.name||'이 캐릭터')}’를 이렇게 부르면 같은 사람으로 알아봐요. 모든 로그에 쓰여요.</p>
+    <div class="akch">${L.map((a,n)=>`<span class="akc">${esc(a)}<button class="x" data-c="rm" data-v="${n}" aria-label="${esc(a)} 빼기">×</button></span>`).join('')}</div>
+    <div class="akadd"><input class="in" id="akIn" placeholder="예: 치프, 그 남자" maxlength="60" autocomplete="off"><button class="btn" data-c="add">추가</button></div>
+    <p class="hint">대사 이름표, 메시지 보낸 사람, 연결 추천에 쓰여요. 쉼표로 여러 개를 한 번에 넣을 수 있어요.</p><div class="btns">${back?'<button class="btn" data-c="back">뒤로</button>':''}<button class="btn pri" data-c="ok">완료</button></div>`,e=>{
+      const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
+      if(c==='rm'){L.splice(+b.dataset.v,1);draw();return}
+      if(c==='add'){akaSplit($('#akIn').value).forEach(x=>{if(!L.some(y=>y.toLowerCase()===x.toLowerCase())&&x!==i.name)L.push(x)});draw();setTimeout(()=>{const n=$('#akIn');n&&n.focus()},30);return}
+      if(c==='ok'||c==='back'){const v=$('#akIn').value.trim();if(v)akaSplit(v).forEach(x=>{if(!L.some(y=>y.toLowerCase()===x.toLowerCase())&&x!==i.name)L.push(x)});
+        const ch=JSON.stringify(arr(i.aka))!==JSON.stringify(L);if(ch){i.aka=L;i.updated=Date.now();save(true)}
+        if(c==='back'){back();return}closeSheet();if(pg&&pg.id===i.id)drawPage(true);if(ch)toast(L.length?'지칭어를 저장했어요':'지칭어를 비웠어요')}});
+    const n=$('#akIn');n.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#sheet [data-c=add]').click()}}};
+  draw()}
+window.akaSheet=akaSheet;
 /* 입력창 자동완성 끄기 */
 document.addEventListener('focusin',e=>{const el=e.target;if(!el||!el.matches||!el.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea'))return;if(el.getAttribute('autocomplete')!=='off')el.setAttribute('autocomplete','off');el.setAttribute('autocorrect','off');if(!el.name)el.setAttribute('name','f'+Math.random().toString(36).slice(2,8))},true);
 /* ---------- 목록에서 길게 눌러 메뉴 ---------- */
@@ -1639,6 +1661,7 @@ document.addEventListener('click',e=>{
     case 'tpls':tplManage();break;
     case 'ogrp':st.ogrp=!st.ogrp;saveUI();render();break;
     case 'porg':if(pg)orgSheet(curI());break;
+    case 'paka':if(pg)akaSheet(curI());break;
     case 'newfolder':prompt2('새 폴더 이름','',nm=>{store.folders.push({id:uid(),name:nm});save();renderDrawer();toast('폴더를 만들었어요')});break;
     case 'rival':{const v=b.dataset.v;if(st.rival===v){npcSheet(v)}else{st.rival=v;render()}break}
     case 'rivalx':st.rival='';render();break;
@@ -1874,7 +1897,7 @@ function migAsk(){if(SM.mig||SM.migAsked)return;SM.migAsked=1;saveSM();
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=181';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=182';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
