@@ -931,14 +931,23 @@ function blocksHtml(T,E){
   });
   return out}
 function filled(b){switch(b.t){case 'pl':return b.rows.some(r=>r.id);case 'text':case 'h':case 'tog':case 'vo':return !!b.txt.trim();case 'prof':return b.rows.some(r=>r.v.trim());case 'rel':return b.rows.some(r=>r.ref||r.name.trim()||r.d.trim());case 'tl':return b.rows.some(r=>r.w.trim()||r.t.trim()||r.b.trim());case 'mu':return b.rows.some(r=>r.a.trim()||r.b.trim());case 'gal':return b.imgs.length>0;default:return true}}
-function tools(b){const t=b.t,x=[];
-  if(t==='vo'){const cs=['script','bar','box'].includes(b.s)?b.s:'bubble';x.push(...[['bubble','말풍선'],['script','대본'],['bar','세로줄'],['box','상자']].map(([v,l])=>['vs',v,l,cs===v]));if(window.LOGS&&LOGS.quotesFor&&!window.PUB)x.push(['vq','1','밑줄에서 가져오기',false])}
-  if(t==='hr')x.push(...[['','선'],['dash','점선'],['short','짧게'],['dots','· · ·']].map(([v,l])=>['hs',v,l,(b.s||'')===v]));
+/* 블록 모양 고르기: 셋 넘으면 '현재 모양 ▾' 하나로 접어요 */
+function styOf(b){const t=b.t;
+  if(t==='vo'){const cs=['script','bar','box'].includes(b.s)?b.s:'bubble';return [['bubble','말풍선'],['script','대본'],['bar','세로줄'],['box','상자']].map(([v,l])=>['vs',v,l,cs===v])}
+  if(t==='hr')return [['','선'],['dash','점선'],['short','짧게'],['dots','· · ·']].map(([v,l])=>['hs',v,l,(b.s||'')===v]);
+  if(t==='mu'){const cs=['arrow','bubble'].includes(b.s)?b.s:'mirror';return [['arrow','화살표'],['bubble','말풍선'],['mirror','거울']].map(([v,l])=>['ms',v,l,cs===v])}
+  if(t==='pl')return [['ps','list','목록',b.s!=='album'],['ps','album','앨범',b.s==='album']];
+  if(t==='gal')return [['gs','mas','카드',b.s!=='grid'&&b.s!=='one'],['gs','grid','바둑판',b.s==='grid'],['gs','one','한 장씩',b.s==='one']];
+  if(t==='rel')return [['rs','list','목록',b.s!=='map'],['rs','map','관계도',b.s==='map']];
+  return []}
+function styFold(b){const o=styOf(b);if(o.length<3)return o;const on=o.find(r=>r[3])||o[0];return [['bsty','',on[2]+' ▾',false]]}
+function stySheet(){const [bb]=findB(pg.sel);if(!bb)return;const o=styOf(bb);
+  sheet(`<h2>모양</h2><div class="sh-l vlist">${o.map(([a,v,l,on])=>`<div class="vrow ${on?'on':''}"><button data-v="${esc(v)}"><span class="vck">${on?'✓':''}</span><span class="vlb">${esc(l)}</span></button></div>`).join('')}</div><div class="btns"><button class="btn" data-x="1">닫기</button></div>`,
+    e=>{const b=e.target.closest('[data-v]');if(!b){if(e.target.closest('[data-x]'))closeSheet();return}const [x]=findB(pg.sel);closeSheet();if(x){x.s=b.dataset.v;save();drawPage(true)}})}
+function tools(b){const t=b.t,x=styFold(b);
+  if(t==='vo'&&window.LOGS&&LOGS.quotesFor&&!window.PUB)x.push(['vq','1','밑줄에서',false]);
   if(t==='tog')x.push(['tn','auto','범위: '+(b.n>0?b.n+'블록':'다음 제목까지'),false],['tn','-','−',false],['tn','+','+',false]);
-  if(t==='mu'){const cs=['arrow','bubble'].includes(b.s)?b.s:'mirror';x.push(...[['arrow','화살표'],['bubble','말풍선'],['mirror','거울']].map(([v,l])=>['ms',v,l,cs===v]))}
-  if(t==='pl')x.push(['ps','list','목록',b.s!=='album'],['ps','album','앨범',b.s==='album'],...(b.s==='album'?[['pcov','1',b.img?'표지 바꾸기':'표지',false]]:[]));
-  if(t==='gal')x.push(['gs','mas','카드',b.s!=='grid'&&b.s!=='one'],['gs','grid','바둑판',b.s==='grid'],['gs','one','한 장씩',b.s==='one']);
-  if(t==='rel')x.push(['rs','list','목록',b.s!=='map'],['rs','map','관계도',b.s==='map']);
+  if(t==='pl'&&b.s==='album')x.push(['pcov','1',b.img?'표지 바꾸기':'표지',false]);
   return `<div class="btool">${x.map(([a,v,l,on])=>`<button class="${on?'on':''}" data-a="${a}" data-v="${v}">${l}</button>`).join('')}${x.length?'<span class="s"></span>':''}<button data-a="bup" aria-label="위로">↑</button><button data-a="bdown" aria-label="아래로">↓</button><button data-a="bmove">옮기기</button><button data-a="bdup">복제</button><button data-a="bdel">삭제</button></div>`}
 function blockHtml(b,E,under){
   const P=k=>`data-p="b.${b.id}.${k}"`;
@@ -1105,7 +1114,7 @@ function finishEdit(silent){const i=curI();if(!i)return;
   i.updated=Date.now();save(true);if(!silent){pg.edit=false;pg.sel=null;drawPage(true);toast('저장했어요')}}
 
 /* ---------- 시트 ---------- */
-let ANC=null;document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a=more],[data-la=more],[data-la=qex]');ANC=b?{el:b,t:Date.now()}:null},true);
+let ANC=null;document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a=more],[data-la=more],[data-la=qex],[data-a=bsty]');ANC=b?{el:b,t:Date.now()}:null},true);
 function sheet(html,onClick){const sh=$('#sheet'),vl=$('#veil'),AOK=ANC&&Date.now()-ANC.t<1500&&(ANC.pt||document.body.contains(ANC.el)),AR=AOK?(ANC.pt?{left:ANC.pt.x,right:ANC.pt.x,top:ANC.pt.y,bottom:ANC.pt.y}:ANC.el.getBoundingClientRect()):null,AIN=AOK&&!ANC.pt&&!!ANC.el.closest('#lg'),APT=AOK&&ANC.pt;sh.innerHTML=html;sh.classList.remove('pop','rc');vl.classList.remove('popm');sh.style.top=sh.style.left='';
   const pop=AOK&&(matchMedia('(min-width:700px) and (pointer:fine)').matches||AIN)&&/class="sh-l[ "]/.test(html)&&!/<input|<textarea/.test(html);
   vl.classList.add('open');sh.onclick=onClick||null;
@@ -1716,6 +1725,7 @@ document.addEventListener('click',e=>{
     case 'mpSize':$('#mp').classList.toggle('small');break;
     case 'mpPrev':mpStep(-1);break;case 'mpNext':mpStep(1);break;case 'mpClose':mpClose();break;
     case 'mpToggle':{if(MP.yt&&MP.yt.getPlayerState){MP.yt.getPlayerState()===1?MP.yt.pauseVideo():MP.yt.playVideo()}break}
+    case 'bsty':stySheet();break;
     case 'gs':{const [bb]=findB(pg.sel);if(bb){bb.s=b.dataset.v;save();drawPage(true)}break}
     case 'hs':{const [bb]=findB(pg.sel);if(bb){bb.s=b.dataset.v;save();drawPage(true)}break}
     case 'vs':case 'rs':{const [bb]=findB(pg.sel);if(bb){bb.s=b.dataset.v;save();drawPage(true)}break}
