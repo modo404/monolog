@@ -324,7 +324,9 @@ button.av{border:0;padding:0;cursor:pointer}.rl .d{font-size:13px;color:var(--mu
 .tl{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:12px;font-size:14px}
 .tl .w{font-weight:700;white-space:nowrap}.tl .t{font-weight:600}.tl .b{color:var(--mute);white-space:pre-wrap;margin-top:2px}
 .gal.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-.gal.mas{display:flex;gap:8px;align-items:flex-start}.gcol{flex:1;display:flex;flex-direction:column;gap:8px}
+.gal.mas{display:flex;gap:8px;align-items:flex-start}
+.gal.one{display:flex;flex-direction:column;gap:20px}.gal.one .g{border-radius:4px;overflow:visible;background:none}.gal.one img{height:auto;aspect-ratio:var(--ar,1);border-radius:4px}
+.gal.one figcaption{padding:8px 0 0;font-size:12.5px;background:none}.gal.one .gcap{padding:8px 0;font-size:12.5px;background:none}.gal.one .gadd{min-height:64px}.gcol{flex:1;display:flex;flex-direction:column;gap:8px}
 .gal .g{position:relative;margin:0;border-radius:8px;overflow:hidden;background:var(--soft)}
 .gal.grid .g{aspect-ratio:1;border-radius:4px}
 .gal img{display:block;width:100%;height:100%;object-fit:cover}
@@ -935,7 +937,7 @@ function tools(b){const t=b.t,x=[];
   if(t==='tog')x.push(['tn','auto','범위: '+(b.n>0?b.n+'블록':'다음 제목까지'),false],['tn','-','−',false],['tn','+','+',false]);
   if(t==='mu'){const cs=['arrow','bubble'].includes(b.s)?b.s:'mirror';x.push(...[['arrow','화살표'],['bubble','말풍선'],['mirror','거울']].map(([v,l])=>['ms',v,l,cs===v]))}
   if(t==='pl')x.push(['ps','list','목록',b.s!=='album'],['ps','album','앨범',b.s==='album'],...(b.s==='album'?[['pcov','1',b.img?'표지 바꾸기':'표지',false]]:[]));
-  if(t==='gal')x.push(['gs','mas','카드',b.s!=='grid'],['gs','grid','바둑판',b.s==='grid']);
+  if(t==='gal')x.push(['gs','mas','카드',b.s!=='grid'&&b.s!=='one'],['gs','grid','바둑판',b.s==='grid'],['gs','one','한 장씩',b.s==='one']);
   if(t==='rel')x.push(['rs','list','목록',b.s!=='map'],['rs','map','관계도',b.s==='map']);
   return `<div class="btool">${x.map(([a,v,l,on])=>`<button class="${on?'on':''}" data-a="${a}" data-v="${v}">${l}</button>`).join('')}${x.length?'<span class="s"></span>':''}<button data-a="bup" aria-label="위로">↑</button><button data-a="bdown" aria-label="아래로">↓</button><button data-a="bmove">옮기기</button><button data-a="bdup">복제</button><button data-a="bdel">삭제</button></div>`}
 function blockHtml(b,E,under){
@@ -981,6 +983,7 @@ function blockHtml(b,E,under){
 function galHtml(b,E){
   const one=(g,n)=>{const ar=g.w&&g.h?g.h/g.w:1;return `<figure class="g" style="--ar:${(g.w&&g.h?g.w+'/'+g.h:'1')}">${E?'':`<button class="gb" data-a="gview" data-id="${b.id}" data-n="${n}" aria-label="크게 보기"></button>`}<img src="${esc(g.img)}" alt="${esc(g.cap)}" loading="lazy">${E?`<span class="gmv"><button data-a="gmove" data-id="${b.id}" data-n="${n}" data-d="-1" aria-label="앞으로" ${n?'':'disabled'}>‹</button><button data-a="gmove" data-id="${b.id}" data-n="${n}" data-d="1" aria-label="뒤로" ${n<b.imgs.length-1?'':'disabled'}>›</button></span><button class="gx" data-a="gdel" data-id="${b.id}" data-n="${n}" aria-label="사진 빼기">×</button><input class="gcap" data-p="b.${b.id}.imgs.${n}.cap" value="${esc(g.cap)}" placeholder="설명">`:(g.cap?`<figcaption>${esc(g.cap)}</figcaption>`:'')}</figure>`};
   const add=E?`<button class="g gadd" data-a="gadd" data-id="${b.id}">+ 사진</button>`:'';
+  if(b.s==='one')return `<div class="gal one">${b.imgs.map(one).join('')}${add}</div>`;
   if(b.s==='grid')return `<div class="gal grid">${b.imgs.map(one).join('')}${add}</div>`;
   const n=innerWidth>=800?3:2,cols=Array.from({length:n},()=>({h:0,html:''}));
   b.imgs.forEach((g,k)=>{const c=cols.reduce((a,x)=>x.h<a.h?x:a);c.html+=one(g,k);c.h+=(g.w&&g.h?g.h/g.w:1)+(g.cap?.15:0)+.05});
