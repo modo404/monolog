@@ -309,7 +309,7 @@ function countFor(id){return L.filter(m=>linked(m,id)).length}
 function speakerFn(m){const mine=[];m.refs.forEach(r=>{const it=byId(r);if(!it)return;if(it.kind==='char')mine.push(it);else it.members.forEach(x=>{const c=x.ref&&byId(x.ref);if(c)mine.push(c)})});
   const all=store.items.filter(i=>i.kind==='char'),cache=new Map();
   return who=>{const w=nz(who);if(!w)return null;if(cache.has(w))return cache.get(w);
-    const fx=id=>{const x=id&&byId(id);return x&&x.kind==='char'?x:null};
+    const fx=id=>{const x=id&&(byId(id)||(m.cs&&m.cs[id]));return x&&x.kind==='char'?x:null};
     let c=fx((m.spk||{})[w])||fx(GA.link[w])||akaChar(m,who)||mine.find(x=>nz(x.name)===w)||all.find(x=>nz(x.name)===w)||(w.length>1&&mine.find(x=>{const n=nz(x.name);return n.length>1&&(n.includes(w)||w.includes(n))}))||null;
     if(!c&&w.length>1){const h=all.filter(x=>nameKeys(x.name).has(w));if(h.length===1)c=h[0]}
     cache.set(w,c);return c}}
@@ -1290,15 +1290,19 @@ function refSheet(o,id){const c=byId(id);if(!o||!c)return;const L=((o.aka||{})[i
     const n=$('#akIn');n.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#sheet [data-c=add]').click()}}};
   draw()}
 /* 읽기 화면에서 얼굴·이름을 눌렀을 때: 작은 카드 → 페이지 보기 */
-function peekSheet(id){const c=byId(id);if(!c)return;const np=!!c.npc,ak=Array.isArray(c.aka)?c.aka:[],nl=countFor(id),pr=store.items.filter(p=>p.kind==='pair'&&p.members.some(x=>x.ref===id)).length;
+function peekSheet(id){const gm=V&&byLog(V.id),gh=!byId(id),c=byId(id)||(gm&&gm.cs&&gm.cs[id]);if(!c)return;const np=!!c.npc,ak=Array.isArray(c.aka)?c.aka:[],nl=countFor(id),pr=store.items.filter(p=>p.kind==='pair'&&p.members.some(x=>x.ref===id)).length;
   const pics=np&&typeof npcPics==='function'?npcPics(c):[],meta=[c.org?esc(c.org):'',ak.length?'지칭어 '+ak.map(esc).join(', '):''].filter(Boolean).join(' · ');
   const cnt=[nl?'로그 '+nl+'편':'',pr?'페어 '+pr:''].filter(Boolean).join(' · ');
   sheet(`<div class="cpk"><span class="cpkav">${av(c,56)}</span><div class="cpkt"><b>${esc(titleOf(c)||'이름 없음')}</b>${c.sub?`<span>${esc(c.sub)}</span>`:''}${meta?`<small>${meta}</small>`:''}</div></div>
     ${pics.length>1?`<div class="cpkp">${pics.slice(0,8).map((x,n)=>`<button data-c="pic" data-v="${n}"><img src="${esc(x.img)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}
-    ${cnt?`<p class="cpkc">${cnt}</p>`:''}<div class="btns"><button class="btn" data-c="no">닫기</button><button class="btn pri" data-c="go">${np?'자세히':'페이지 보기'} ›</button></div>`,
+    ${cnt?`<p class="cpkc">${cnt}</p>`:''}<div class="btns"><button class="btn" data-c="no">닫기</button>${gh?'':`<button class="btn pri" data-c="go">${np?'자세히':'페이지 보기'} ›</button>`}</div>`,
     e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;if(k==='no'){closeSheet();return}
       if(k==='pic'){closeSheet();window.showPics&&showPics(id,+b.dataset.v);return}
       if(k==='go'){closeSheet();const t=document.createElement('button');t.dataset.open=id;t.hidden=true;document.body.appendChild(t);t.click();t.remove()}})}
+/* 공개할 때: 서재에 안 올린 캐릭터(상대 등)도 대사 얼굴은 보이게 얼굴·이름만 따로 담아요 */
+function pubGhosts(id,t,isPub){const m=byLog(id);if(!m||t==null)return null;const sp=speakerFn(m),cs={},spk={};
+  speakers(parse(t)).forEach(w=>{const c=sp(w);if(!c||isPub(c.id))return;cs[c.id]={id:c.id,kind:'char',name:c.name||'',color:c.color||'',tmode:c.tmode||'',tcol:c.tcol||'',thumb:c.thumb||'',img:c.img||'',...(c.fp?{fp:c.fp}:{}),npc:!!c.npc,sub:c.sub||''};spk[nz(w)]=c.id});
+  return Object.keys(cs).length?{cs,spk}:null}
 function trLine(k){const raw=V.text||'',B=parse(raw),b=B[k];if(!b||b.t!=='p'||!isQ(B[k-1]))return false;const ls=raw.split('\n'),i=rawLineOf(ls,B,k);if(i<0)return false;
   const t=b.txt.replace(/^[(（]\s*([\s\S]*?)\s*[)）]$/,'$1');ls[i]=ls[i].match(/^\s*/)[0]+'<sub>('+t+')</sub>';setRaw(ls.join('\n'));return true}
 const rxq=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
@@ -1569,7 +1573,7 @@ function bulkSr(ids,done){const ms=ids.map(byLog).filter(Boolean).sort((a,b)=>a.
     if(c==='new'){const refs=[...new Set(ms.flatMap(m=>m.refs))],x=normSr({refs:refs.filter(r=>{const it=byId(r);return it&&it.kind==='pair'}).slice(0,1).concat(refs.filter(r=>{const it=byId(r);return it&&it.kind!=='pair'})).slice(0,6),folders:st.folder?[st.folder]:[]});x.logs=ms.map(m=>m.id);SR.unshift(x);saveSR();touchSr(x);closeSheet();done&&done();openSeries(x.id,true);return}
     if(!b)return;const x=bySr(b.dataset.s);ms.forEach(m=>{if(!x.logs.includes(m.id))x.logs.push(m.id);srInherit(m,x)});touchSr(x);closeSheet();done&&done();render();toast(`‘${x.title||'시리즈'}’에 넣었어요`)})}
 window.LOGS={quotesFor:id=>L.filter(m=>linked(m,id)).flatMap(m=>m.quotes.filter(q=>q.k>=0).sort((a,b)=>a.k-b.k).map(q=>{let txt=q.t,who='';if((q.n||1)===1&&q.s==null){const x=/^([^:\n]{1,30}): ([\s\S]+)$/.exec(q.t);if(x){who=dispName(m,x[1]);txt=x[2]}}return {lg:m.id,lk:q.k,lt:m.title||'',txt,who}})),logTitle:id=>{const m=byLog(id);return m?(m.title||'제목 없는 로그'):null},spkOf:id=>{const m=byLog(id);return Object.assign({},GA.link||{},m&&m.spk||{})},isSrView:()=>U.lv==='series',srBulkPair:(ids,done)=>{const xs=ids.map(bySr).filter(Boolean);if(xs.length)srPairSheet(xs,false,()=>{done&&done();render()})},delSrs:ids=>{ids.forEach(id=>delSr(id));render()},bulkSr,bulkPair:(ids,done)=>{const ms=ids.map(byLog).filter(Boolean);if(ms.length)srPairSheet(ms,true,()=>{done&&done();render()})},delLogs:ids=>{ids.forEach(id=>delLog(id));render()},allLogs:()=>L,allSr:()=>SR,pubSr:id=>{const x=bySr(id);return x?JSON.parse(JSON.stringify(x)):null},pubLog:async id=>{const m=byLog(id);if(!m)return null;const mm=JSON.parse(JSON.stringify(m));if(mm.pics)for(const k of Object.keys(mm.pics)){const v=mm.pics[k];if(v.startsWith('data:'))continue;const d=await picGet(v);if(d)mm.pics[k]=d;else delete mm.pics[k]}return {m:mm,t:await getBody(m)}},
-  lookOf,pubLook:o=>{PLOOK=o&&typeof o==='object'?o:null},pubLoad:(ls,ss)=>{L.length=0;ls.forEach(m=>L.push(Object.assign(normM(m),{parts:+m.parts||1,len:+m.len||0,pubm:m.pubm,lk:m.lk&&typeof m.lk==='object'?m.lk:null})));SR.length=0;ss.forEach(x=>SR.push(Object.assign(normSr(x),{pubm:x.pubm})))},
+  pubGhosts,lookOf,pubLook:o=>{PLOOK=o&&typeof o==='object'?o:null},pubLoad:(ls,ss)=>{L.length=0;ls.forEach(m=>L.push(Object.assign(normM(m),{parts:+m.parts||1,len:+m.len||0,pubm:m.pubm,lk:m.lk&&typeof m.lk==='object'?m.lk:null,cs:m.cs&&typeof m.cs==='object'?m.cs:null})));SR.length=0;ss.forEach(x=>SR.push(Object.assign(normSr(x),{pubm:x.pubm})))},
   srColor:x=>srCol(x),srKindOf:x=>srKind(x),textShare:id=>{const m=byLog(id);if(m)textShare(m)},srInfo:id=>{const x=bySr(id);if(!x)return null;return {id:x.id,title:x.title||'제목 없는 시리즈',sub:[srKind(x),srLogs(x).length+'화'].filter(Boolean).join(' · '),col:srCol(x),img:x.img}},homeData,newLogText:t=>newLog(t),curId:()=>V&&!V.kind?V.id:(V&&V.kind==='s'?'s:'+V.sid:''),miniEx,rowMenu,srMenu,listFor,openLg:id=>{ensureUI();openLog(id)},openSr:sid=>{ensureUI();openSeries(sid)},render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,foldCount:f=>f?L.filter(m=>inFold(m.refs,f)).length:L.length,pop,auth,open:openLog};
 if(CUR)auth(CUR);
 if(pg&&!pg.edit)drawPage(true);renderDrawer();
