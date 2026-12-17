@@ -27,7 +27,7 @@ let U={sort:'date',ls:'pre',lv:'list',ref:'',tag:'',notr:false};try{Object.assig
 /* 보기 설정 (이 기기에 저장) */
 const LOOK0={fv:2,ff:'pret',df:'same',wf:'same',fs:'m',lh:'m',gap:'m',sw:'m',nar:'mute',dt:'sep',dface:'l',dline:'n',oface:'y',bshape:'fill',bpos:'left',wc:'off',trs:'s',q:'keep',trp:'none',msk:'k1',sep:'colon',ul:'fill',ulc:''};
 /* 서체: [키, 이름, font-family, 불러올 곳(구글 글꼴 이름·굵기 또는 'pret'), 크기 배율] */
-const FONTS=[['pret','프리텐다드',"'Pretendard Variable',Pretendard,sans-serif",'pret'],['free','프리젠테이션',"Freesentation,sans-serif",'free'],
+const FONTS=[['pret','프리텐다드',"'Pretendard Variable',Pretendard,sans-serif",'pret'],['free','프리젠테이션',"Freesentation,sans-serif",'free',1.1],
   ['kd','KoPub 돋움',"'KoPubWorld Dotum',sans-serif",'kd'],['kb','KoPub 바탕',"'KoPubWorld Batang',serif",'kb'],
   ['noto','본고딕',"'Noto Sans KR',sans-serif",'Noto+Sans+KR:wght@400;700'],['plex','IBM 플렉스',"'IBM Plex Sans KR',sans-serif",'IBM+Plex+Sans+KR:wght@400;700'],
   ['gdd','고운돋움',"'Gowun Dodum',sans-serif",'Gowun+Dodum'],['maru','마루부리',"MaruBuri,serif",'maru'],['gbt','고운바탕',"'Gowun Batang',serif",'Gowun+Batang:wght@400;700'],
@@ -335,7 +335,7 @@ button.lav.lqm{width:26px;height:26px;border:1.5px dashed var(--mute);background
 .lmsg .mgrp+.mgrp,.lmsg .msys+.mgrp,.lmsg .mgrp+.msys{margin-top:10px}
 .lmsg .ml{align-self:flex-start;align-items:flex-start}.lmsg .mr{align-self:flex-end;align-items:flex-end}
 .lmsg .mnm{font-size:11px;color:var(--mute);margin:0 0 2px 12px;font-family:var(--lwf,inherit)}
-.lmsg .mbb{position:relative;margin:0;padding:7px 13px;border-radius:18px;font-size:var(--lfs);line-height:1.4;font-family:var(--ldf);width:fit-content;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+.lmsg .mbb{position:relative;margin:0;padding:7px 13px;border-radius:18px;font-size:calc(var(--lfs,14px) * var(--ldz,1));line-height:1.4;font-family:var(--ldf);width:fit-content;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
 .lmsg .ml .mbb{background:var(--mbl);color:var(--mblt)}.lmsg .mr .mbb{background:var(--mbr);color:var(--mbrt)}
 .lmsg .mtr{display:block;font-size:.82em;opacity:.72;margin-top:2px}
 .lmsg .mst{font-size:10.5px;color:var(--mute);margin:3px 6px 0}
