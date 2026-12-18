@@ -1904,7 +1904,7 @@ async function applyRemote(id,d,cache){const loc=byId(id);
   const it=normItem(await unpackJ(d.j,cache));const k=store.items.findIndex(x=>x.id===id);if(k>=0)store.items[k]=it;else store.items.push(it);SM.synced[id]=d.updated;return true}
 function startSync(u){stopSync();if(SM.uid!==u.uid){SM.uid=u.uid;SM.synced={};SM.up={};SM.metaHash='';SM.metaAt=0;saveSM()}setSY('busy');
   let first=true;
-  unsubs.push(fdb.collection('users').doc(u.uid).collection('chars').onSnapshot(async snap=>{let ch=false;
+  unsubs.push(fdb.collection('users').doc(u.uid).collection('chars').onSnapshot({includeMetadataChanges:true},async snap=>{let ch=false;/* 캐시와 서버가 같아도 서버 확인을 알려 받아요 */
     const cs=snap.docChanges().filter(c=>c.type!=='removed'),cache=cs.length?imgCache():null; // 한꺼번에 받아서 풀어요
     await Promise.all(cs.map(async c=>{try{if(await applyRemote(c.doc.id,c.doc.data(),cache))ch=true}catch(e){console.warn(e)}}));
     if(ch){try{lsPut()}catch(e){}saveSM();if(!pg)render();else if(!pg.edit)drawPage(true)}
@@ -1971,7 +1971,7 @@ function migAsk(){if(SM.mig||SM.migAsked)return;SM.migAsked=1;saveSM();
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=191';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=192';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();

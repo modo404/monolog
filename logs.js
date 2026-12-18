@@ -171,7 +171,7 @@ let unsub=null,sT=0,sBusy=false,sAgain=false;
 function auth(u){if(unsub){try{unsub()}catch(e){}unsub=null}if(!u||!fdb)return;
   if(S.uid!==u.uid){S={uid:u.uid,dirty:{},bdirty:{},gone:{},parts:{},up:{}};L.forEach(m=>{S.dirty[m.id]=1;S.bdirty[m.id]=1});SR.forEach(x=>{S.dirty[x.id]=1});saveS()}
   let first=true;
-  unsub=fdb.collection('users').doc(u.uid).collection('logs').onSnapshot(snap=>{let ch=false;
+  unsub=fdb.collection('users').doc(u.uid).collection('logs').onSnapshot({includeMetadataChanges:true},snap=>{let ch=false;
     snap.docChanges().forEach(c=>{if(c.type==='removed')return;const d=c.doc.data()||{},id=c.doc.id;
       if(id==='cfg_look'){if(!d.deleted&&d.updated>PRE.updated){try{const g=JSON.parse(d.m);PRE={id:'cfg_look',list:arr(g.list).map(p=>({id:str(p.id),name:str(p.name),look:Object.assign({},LOOK0,p.look||{})})),updated:d.updated};savePRE();ch=true}catch(e){}}S.up[id]=1;return}
       if(id==='cfg_alias'){if(!d.deleted&&d.updated>GA.updated){try{const g=JSON.parse(d.m);GA={id:'cfg_alias',map:g.map||{},link:g.link&&typeof g.link==='object'?g.link:{},updated:d.updated};saveGA();ch=true}catch(e){}}S.up[id]=1;return}
