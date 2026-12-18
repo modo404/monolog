@@ -177,7 +177,7 @@ let PR=null,PT='home',R18OK=false;
 const box=()=>document.getElementById('pub');
 function msg(t){const b=box();b.innerHTML=`<div class="pmsg">${t}<a href="${location.pathname}">모노로그 열기</a></div>`}
 async function boot(){document.body.classList.add('pub');const b=document.createElement('section');b.id='pub';b.setAttribute('aria-label','서재');document.body.appendChild(b);b.innerHTML='<div class="pmsg">서재를 불러오는 중…</div>';
-  for(let i=0;i<40&&!fdb;i++)await new Promise(r=>setTimeout(r,100));
+  for(let i=0;i<100&&!fdb;i++)await new Promise(r=>setTimeout(r,100));
   if(!fdb){msg('서재를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.');return}
   try{const h=PUBQ.u,hd=await fdb.collection('monoh').doc(h).get();if(!hd.exists){msg('없는 서재예요.<br>주소를 다시 확인해 주세요.');return}const uid=hd.data().uid;window.PUBUID=uid;
     const [pu,qs,one]=await Promise.all([fdb.collection('monou').doc(uid).get(),fdb.collection('monoi').where('uid','==',uid).where('m','==','prof').get(),PUBQ.i?fdb.collection('monoi').doc(uid+'_'+PUBQ.i).get():null]);
