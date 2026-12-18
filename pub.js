@@ -4,7 +4,7 @@
    데이터 자리(누구나 읽기, 주인만 쓰기): monoh/{주소}, monou/{uid}, monoi/{uid}_{id}, monoimg/{해시}, monob/{uid}_{id}_{n} */
 (function(){
 const PART=250000,SKS=['feat','shelf','people','recent','favs','quote'],SNM={feat:'대표 페어',shelf:'책장',people:'사람들',recent:'최근 로그',favs:'즐겨찾기',quote:'한 줄 밑줄'};
-const PSK='characterDrawerBlocks.v1.pubsync';
+const PSK=KEY+'.pubsync';
 let SP={h:{},img:{}};try{if(!window.PUB)Object.assign(SP,JSON.parse(localStorage.getItem(PSK)||'{}'))}catch(e){}
 const saveSP=()=>{try{if(!window.PUB)localStorage.setItem(PSK,JSON.stringify(SP))}catch(e){}};
 const P=()=>{const p=store.pub&&typeof store.pub==='object'?store.pub:(store.pub={});p.items=p.items&&typeof p.items==='object'?p.items:{};p.deco=p.deco&&typeof p.deco==='object'?p.deco:{};
@@ -103,21 +103,21 @@ async function pick(){if(needAcct())return;await loadLogs().catch(()=>{});const 
     const sh=document.getElementById('sheet');sh.onchange=e=>{const c=e.target.closest('[data-pid]');if(!c)return;c.checked?PK.sel.add(c.dataset.pid):PK.sel.delete(c.dataset.pid);const h=sh.querySelector('.pkb+.hint');if(h)h.textContent=PK.sel.size?PK.sel.size+'개 고름':'바꿀 것을 골라 주세요'}};
   PK.sel.clear();draw()}
 /* ---------- 주인 화면: 내 서재 ---------- */
-function handleSheet(after){const p=P();prompt2('서재 주소 (영문 소문자·숫자·_)',p.h||'',v=>setHandle(v,()=>{(after||profSheet)()}),'예: moda')}
+function handleSheet(after){const p=P();prompt2('서재 주소 (영문 소문자·숫자·_)',p.h||'',v=>setHandle(v,()=>{(after||profSheet)()}),'예: my_shelf')}
 function counts(){const p=P(),L=LG(),c={char:[0,0],pair:[0,0],sr:[0,0],log:[0,0]};
   store.items.forEach(i=>{if(i.kind==='char'&&isNpc(i))return;const k=i.kind;c[k][1]++;if(eff(i.id)==='prof')c[k][0]++});
   if(L){L.allSr().forEach(x=>{c.sr[1]++;if(eff(x.id)==='prof')c.sr[0]++});L.allLogs().forEach(m=>{c.log[1]++;if(eff(m.id)==='prof')c.log[0]++})}return c}
-async function profSheet(){if(!CUR){needAcct();return}await loadLogs().catch(()=>{});const p=P();if(!p.h){sheet(`<h2>내 서재</h2><p class="hint">서재 주소를 정하면 캐릭터·페어·로그를 링크로 공유하거나 서재에 모아 보여 줄 수 있어요.</p><div class="sh-l"><button data-c="h">서재 주소 정하기</button><button data-c="acct">계정 · 동기화<small>${esc(CUR.email||'')}</small></button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='h')handleSheet();if(c==='acct')acctSheet()});return}const c=counts();
+async function profSheet(){if(!CUR){needAcct();return}await loadLogs().catch(()=>{});const p=P();if(!p.h){sheet(`<h2>내 서재</h2><p class="hint">서재 주소를 정하면 캐릭터·페어·로그를 링크로 공유하거나 서재에 모아 보여 줄 수 있어요.</p><div class="grp"><button data-c="h"><b>서재 주소 정하기</b><em>›</em></button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='h')handleSheet();if(c==='no')closeSheet()});return}const c=counts();
   sheet(`<h2>내 서재</h2><div class="pme"><span class="pav">${esc((p.name||p.h||'?').slice(0,1))}</span><span><b>${esc(p.name||'이름 없음')}</b><small>@${esc(p.h)}</small></span><button class="btn" data-c="nm">바꾸기</button></div>
   <button class="pin2" data-c="intro">${p.intro?esc(p.intro):'<span>소개 한 줄 쓰기</span>'}</button>
   <button class="ptg" data-c="on"><span>서재 공개</span>${sw(p.on)}</button>${p.on?'':'<p class="hint">꺼 두면 서재 첫 화면은 닫히고, 링크로 공유한 것만 열려요.</p>'}
   <div class="psub">서재에 공개 중</div><div class="pcnt">${[['캐릭터','char'],['페어','pair'],['시리즈','sr'],['로그','log']].map(([l,k])=>`<span><b>${c[k][0]}</b><small>${l} / ${c[k][1]}</small></span>`).join('')}</div>
   <p class="hint">각 페이지의 ⋯ → 공유, 로그는 아래 공유 버튼에서 고를 수 있어요. 시리즈를 공개하면 안의 로그도 함께 보여요.</p>
-  <div class="sh-l"><button data-c="pick">공개할 것 고르기<small>한꺼번에 바꾸기</small></button><button data-c="deco">서재 꾸미기<small>배너 · 보여 줄 칸 · 순서</small></button><button data-c="addr">주소 바꾸기<small>@${esc(p.h)}</small></button><button data-c="acct">계정 · 동기화<small>${esc(CUR.email||'')}</small></button></div>
+  <div class="grp"><button data-c="pick"><b>공개할 것 고르기</b><small>한꺼번에 바꾸기</small><em>›</em></button><button data-c="deco"><b>서재 꾸미기</b><small>배너 · 보여 줄 칸 · 순서</small><em>›</em></button><button data-c="addr"><b>주소 바꾸기</b><small>@${esc(p.h)}</small><em>›</em></button></div>
   <button class="plink" data-c="cp"><span>${esc(linkOf('').replace(/^https?:\/\//,''))}</span><b>복사</b></button>
   <div class="btns"><button class="btn" data-c="no">닫기</button><button class="btn pri" data-c="see">내 서재 보기</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;
     if(c==='no')closeSheet();if(c==='cp')copy(linkOf(''));if(c==='see'){closeSheet();soon();if(document.getElementById('pubv'))pvRedraw();else preview()}
-    if(c==='nm')prompt2('서재 이름',p.name||'',v=>{p.name=v.trim().slice(0,40);save(true);soon();profSheet()},'예: 모도의 서재');
+    if(c==='nm')prompt2('서재 이름',p.name||'',v=>{p.name=v.trim().slice(0,40);save(true);soon();profSheet()},'예: 나의 서재');
     if(c==='intro')prompt2('소개 한 줄',p.intro||'',v=>{p.intro=v.trim().slice(0,120);save(true);soon();profSheet()},'예: 드림 페어 정리하는 곳');
     if(c==='on'){p.on=!p.on;save(true);soon();profSheet()}if(c==='acct')acctSheet();if(c==='pick')pick();if(c==='addr')handleSheet();if(c==='deco')decoSheet()})}
 let bnIn=null;
@@ -349,12 +349,12 @@ async function fb(){if(!CUR){sheet(`<h2>의견 보내기</h2><p class="hint">의
   const t=document.getElementById('fbTx');t.oninput=()=>{document.getElementById('fbCnt').textContent=t.value.length+' / 1000'};mineDraw()}
 async function mineDraw(){const el=document.getElementById('fbMine');if(!el)return;try{const L=await fbMine();
     el.innerHTML=L.length?L.map(x=>`<div class="fbi"><div class="fbh"><b>${esc(x.kind||'')}</b><span>${x.at?fmtD(tms(x.at)):''}</span></div><div class="fbt">${esc(x.text||'')}</div>${x.reply?`<div class="fbr"><b>답장${x.repliedAt?' · '+fmtD(tms(x.repliedAt)):''}</b>${esc(x.reply)}</div>`:'<div class="fbr no">아직 답장 전이에요</div>'}</div>`).join(''):'<p class="hint">아직 보낸 의견이 없어요.</p>';
-    const mx=Math.max(0,...L.map(x=>tms(x.repliedAt)));try{localStorage.setItem('characterDrawerBlocks.v1.fbseen',String(mx))}catch(_){}}
+    const mx=Math.max(0,...L.map(x=>tms(x.repliedAt)));try{localStorage.setItem(KEY+'.fbseen',String(mx))}catch(_){}}
   catch(e){el.innerHTML='<p class="hint">불러오지 못했어요.</p>'}}
 async function fbSend(){const t=document.getElementById('fbTx'),tx=t.value.trim();if(!tx){toast('내용을 적어 주세요');return}const g=document.getElementById('fbGo');g.disabled=true;
   const ts=firebase.firestore.FieldValue.serverTimestamp(),p=P(),env=document.getElementById('fbEnv').checked?`${navigator.userAgent.slice(0,200)} · ${innerWidth}x${innerHeight} · ${matchMedia('(display-mode: standalone)').matches?'앱':'브라우저'}`.slice(0,300):'';
   try{const b=fdb.batch();b.set(fdb.collection('feedback').doc(),{uid:CUR.uid,nick:String(p.name||(p.h?'@'+p.h:'')||(CUR.email||'').split('@')[0]).slice(0,40),kind:FBK,text:tx.slice(0,1000),contact:'',env,at:ts,read:false});b.set(fdb.doc('fbt/'+CUR.uid),{last:ts});await b.commit();
-    t.value='';document.getElementById('fbCnt').textContent='0 / 1000';g.disabled=false;try{localStorage.setItem('characterDrawerBlocks.v1.fbsent','1')}catch(_){}toast('보냈어요. 고마워요!');mineDraw()}
+    t.value='';document.getElementById('fbCnt').textContent='0 / 1000';g.disabled=false;try{localStorage.setItem(KEY+'.fbsent','1')}catch(_){}toast('보냈어요. 고마워요!');mineDraw()}
   catch(e){g.disabled=false;toast(/permission/i.test(String(e&&e.code||e))?'조금 뒤에 다시 보내 주세요 (1분에 한 번 보낼 수 있어요)':'보내지 못했어요. 잠시 뒤 다시 해 주세요')}}
 let IBX=[],IRE=null;
 async function inbox(){sheet(`<h2>받은 의견 <small id="ibN" style="font-size:12px;color:var(--mute);font-weight:400"></small></h2><div id="ibL"><p class="hint">불러오는 중…</p></div><div class="btns"><button class="btn" data-c="back">뒤로</button></div>`,async e=>{
@@ -367,7 +367,7 @@ async function inbox(){sheet(`<h2>받은 의견 <small id="ibN" style="font-size
 function ibDraw(){const el=document.getElementById('ibL');if(!el)return;const un=IBX.filter(x=>!x.read).length;document.getElementById('ibN').textContent=IBX.length?`${IBX.length}개${un?' · 안 읽음 '+un:''}`:'';
   el.innerHTML=IBX.length?IBX.map(x=>`<div class="fbi${x.read?' rd':''}" data-fid="${esc(x.id)}"><div class="fbh"><b>${esc(x.kind||'')}</b><span>${esc(x.nick||'이름 없음')} · ${x.at?fmtD(tms(x.at)):''}</span></div><div class="fbt">${esc(x.text||'')}</div>${x.env?`<div class="fbe">${esc(x.env)}</div>`:''}
     ${IRE===x.id?`<textarea class="fbta" id="ibRe" maxlength="1000" placeholder="앱 안에서 보낸 사람에게 보여요" style="min-height:80px;margin-top:8px">${esc(x.reply||'')}</textarea><div class="fba"><button data-fa="rc">취소</button><button data-fa="rs" class="pri">답장 보내기</button></div>`:`${x.reply?`<div class="fbr"><b>내 답장</b>${esc(x.reply)}</div>`:''}<div class="fba"><button data-fa="re">${x.reply?'답장 고치기':'답장'}</button><button data-fa="rd">${x.read?'안 읽음으로':'읽음'}</button><button data-fa="del">지우기</button></div>`}</div>`).join(''):'<p class="hint">아직 받은 의견이 없어요.</p>'}
-async function fbCheck(){try{if(!CUR||!fdb||!localStorage.getItem('characterDrawerBlocks.v1.fbsent'))return;const L=await fbMine(),seen=+(localStorage.getItem('characterDrawerBlocks.v1.fbseen')||0),n=L.filter(x=>x.reply&&tms(x.repliedAt)>seen).length;if(n)toast(`보낸 의견에 답장이 ${n}개 왔어요 · 서랍 → 의견`)}catch(_){}}
+async function fbCheck(){try{if(!CUR||!fdb||!localStorage.getItem(KEY+'.fbsent'))return;const L=await fbMine(),seen=+(localStorage.getItem(KEY+'.fbseen')||0),n=L.filter(x=>x.reply&&tms(x.repliedAt)>seen).length;if(n)toast(`보낸 의견에 답장이 ${n}개 왔어요 · 서랍 → 의견`)}catch(_){}}
 if(!window.PUB)setTimeout(function w(){if(typeof CUR!=='undefined'&&CUR){fbCheck();soon()}else if(!w.n||w.n++<10){w.n=w.n||1;setTimeout(w,3000)}},4000);
 const PV={t:'home'};
 async function preview(){if(!CUR){needAcct();return}const p=P();if(!p.h){profSheet();return}await loadLogs().catch(()=>{});
