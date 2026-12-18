@@ -37,7 +37,7 @@ async function run(){if(window.PUB||!CUR||!fdb)return;const p=P();if(!p.h)return
       if(k==='char'||k==='pair'){obj=itemSnap(id);t=obj&&titleOf(byId(id))}
       else if(k==='sr'){const x=L.pubSr(id);if(!x)continue;x.logs=x.logs.filter(l=>eff(l));x.folders=[];obj=x;t=x.title}
       else if(k==='log'){const d=await L.pubLog(id);if(!d||d.t==null)continue;const o=io(id),mm=d.m;
-        const gh=L.pubGhosts?L.pubGhosts(id,d.t,cid=>want.has(cid)):null;obj={id:mm.id,title:mm.title,date:mm.date,tags:mm.tags,refs:mm.refs,r19:mm.r19,right:mm.right,alias:mm.alias,spk:Object.assign({},L.spkOf?L.spkOf(id):mm.spk,gh?gh.spk:{}),...(gh?{cs:gh.cs}:{}),pre:mm.pre,...(mm.pics&&Object.keys(mm.pics).length?{pics:mm.pics}:{}),memo:o.memo===0?'':mm.memo,quotes:o.ul?mm.quotes:[],len:d.t.length,created:mm.created,updated:mm.updated,bupd:1};{const lk=L.lookOf&&L.lookOf(id);if(lk)obj.lk=lk}body=d.t;t=mm.title}
+        const gh=L.pubGhosts?L.pubGhosts(id,d.t,cid=>want.has(cid)):null;obj={id:mm.id,title:mm.title,date:mm.date,tags:mm.tags,refs:mm.refs,r19:mm.r19,right:mm.right,alias:mm.alias,spk:Object.assign({},L.spkOf?L.spkOf(id):mm.spk,gh?gh.spk:{}),...(gh?{cs:gh.cs}:{}),pre:mm.pre,...(mm.pics&&Object.keys(mm.pics).length?{pics:mm.pics}:{}),memo:o.memo===0?'':mm.memo,quotes:o.ul?mm.quotes.filter(q=>!(o.uh||[]).includes(q.id)):[],len:d.t.length,created:mm.created,updated:mm.updated,bupd:1};{const lk=L.lookOf&&L.lookOf(id);if(lk)obj.lk=lk}body=d.t;t=mm.title}
       if(!obj)continue;const imgs={},j=packJ(obj,imgs),hh=hsh(j+'|'+m+'|'+(body!=null?hsh(body):''));if(SP.h[id]===hh)continue;
       if(j.length>900000){toast(`‘${t||'제목 없음'}’이 너무 커서 공개하지 못했어요`);continue}
       await upImgs(imgs);let n=0;if(body!=null){n=Math.max(1,Math.ceil(body.length/PART));for(let i=0;i<n;i++)await fdb.collection('monob').doc(CUR.uid+'_'+id+'_'+i).set({uid:CUR.uid,t:body.slice(i*PART,(i+1)*PART)})}
@@ -74,10 +74,20 @@ async function share(id){if(needAcct())return;let k=kindOfId(id);if(!k){await lo
     sheet(h,async e=>{const b=e.target.closest('[data-pm],[data-ph],[data-pf],[data-c]');if(!b)return;
       if(b.dataset.pm!=null){o.m=b.dataset.pm;if(!o.m)delete o.m;if(o.m&&!P().on&&o.m==='prof')toast('서재가 꺼져 있어서 지금은 링크로만 보여요');}
       else if(b.dataset.ph){const hs=new Set(o.hide||[]);hs.has(b.dataset.ph)?hs.delete(b.dataset.ph):hs.add(b.dataset.ph);o.hide=[...hs]}
-      else if(b.dataset.pf){const f=b.dataset.pf;if(f==='ul')o.ul=o.ul?0:1;else o.memo=o.memo===0?1:0}
+      else if(b.dataset.pf){const f=b.dataset.pf;if(f==='ul'){o.ul=o.ul?0:1;delete o.uh}else o.memo=o.memo===0?1:0}
       else{const c=b.dataset.c;if(c==='no'){closeSheet();return}if(c==='cp'){copy(linkOf(id));return}if(c==='txt'){closeSheet();L&&L.textShare&&L.textShare(id);return}}
       save(true);soon();draw()})};draw()}
 /* ---------- 한꺼번에 ---------- */
+/* 북마크 > 밑줄에서 고른 밑줄만 공개/숨기기. 로그 '밑줄' 켜짐 + 숨긴 목록(uh)으로 정해요 */
+function ulOn(lid,qid){const o=P().items[lid];return !!(o&&o.ul&&eff(lid)&&!(o.uh||[]).includes(qid))}
+function setUl(qids,on){const L=LG();if(!L)return;const want=new Set(qids);let n=0,skip=0;
+  L.allLogs().forEach(m=>{const mine=m.quotes.filter(q=>want.has(q.id));if(!mine.length)return;
+    if(!eff(m.id)){skip+=mine.length;return}const o=io(m.id);
+    if(on){if(!o.ul){o.ul=1;o.uh=m.quotes.filter(q=>!want.has(q.id)).map(q=>q.id)}else o.uh=(o.uh||[]).filter(id=>!want.has(id))}
+    else if(o.ul)o.uh=[...new Set([...(o.uh||[]),...mine.map(q=>q.id)])];
+    if(o.ul&&o.uh&&!o.uh.length)delete o.uh;n+=mine.length});
+  if(n){save(true);soon()}
+  toast(skip?(n?`${n}개 ${on?'공개':'숨김'} · 공유 안 한 로그의 밑줄 ${skip}개는 그대로예요`:'공유한 로그의 밑줄만 공개할 수 있어요'):(on?`밑줄 ${n}개를 공개했어요`:`밑줄 ${n}개를 숨겼어요`));return n}
 function setMode(id,v){const o=io(id),lg=kindOfId(id)==='log';if(v==='off'&&!lg)v='';if(v)o.m=v;else delete o.m}
 async function bulk(ids,done){if(needAcct())return;await loadLogs().catch(()=>{});const lg=ids.every(id=>kindOfId(id)==='log');let v='prof';
   const draw=()=>sheet(`<h2>${ids.length}개 공개 설정</h2>${lg?opt('',v,'시리즈 설정 따르기','시리즈를 공개하면 같이 보여요'):''}${opt(lg?'off':'',v,'나만 보기','다른 사람은 못 봐요')}${opt('link',v,'링크로만','링크를 받은 사람만 볼 수 있어요')}${opt('prof',v,'서재에 공개','내 서재 목록에도 보여요')}
@@ -184,7 +194,7 @@ function openLg(id){const L=LOGS,m=L.allLogs().find(x=>x.id===id);if(!m)return;i
 const listed=x=>x.pubm==='prof';
 function pubCtx(){const L=LOGS;return {PR,box:box(),PT,ch:store.items.filter(i=>i.kind==='char'&&listed(i)),pr:store.items.filter(i=>i.kind==='pair'&&listed(i)),ss:L.allSr().filter(listed),srs:L.allSr(),all:L.allLogs(),lg:L.allLogs().filter(listed)}}
 function prevCtx(){const L=LOGS,p=P(),on=id=>eff(id)==='prof';
-  const lgAll=L.allLogs().filter(m=>eff(m.id)).map(m=>Object.assign({},m,{quotes:io(m.id).ul?m.quotes:[]}));
+  const lgAll=L.allLogs().filter(m=>eff(m.id)).map(m=>Object.assign({},m,{quotes:io(m.id).ul?m.quotes.filter(q=>!(io(m.id).uh||[]).includes(q.id)):[]}));
   const srs=L.allSr().filter(x=>eff(x.id)).map(x=>Object.assign({},x,{logs:x.logs.filter(id=>eff(id))}));
   return {PR:{h:p.h,name:p.name||'',intro:p.intro||'',on:true,banner:p.banner||'',deco:p.deco,favs:FAVS().filter(id=>eff(id))},box:document.querySelector('#pubv .pvin'),PT:PV.t,prev:1,ed:PV.ed?(edWide()?'d':'m'):'',
     ch:store.items.filter(i=>i.kind==='char'&&!isNpc(i)&&on(i.id)),pr:store.items.filter(i=>i.kind==='pair'&&on(i.id)),ss:srs.filter(x=>on(x.id)),srs,all:lgAll,lg:lgAll.filter(m=>on(m.id))}}
@@ -449,6 +459,6 @@ const edcss=document.createElement('style');edcss.textContent=`
 #pubv .edf small{width:68px;flex:none;color:var(--mute);font-size:12px}#pubv .edf span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pubv .edf i{font-style:normal;color:var(--mute)}#pubv .edf svg{opacity:.5}
 #pubv .edp .pdk{cursor:pointer;padding-left:4px;padding-right:4px;border-radius:6px}#pubv .edp .pdk.on{background:var(--soft)}#pubv .edp .pdk.off>span{color:var(--mute)}`;
 document.head.appendChild(edcss);
-window.PUBX={fb,preview,pvRedraw,bulk,pick,share,prof:profSheet,soon,run,eff,boot,link:linkOf};
+window.PUBX={ulOn,setUl,fb,preview,pvRedraw,bulk,pick,share,prof:profSheet,soon,run,eff,boot,link:linkOf};
 if(window.PUB)boot();
 })();
