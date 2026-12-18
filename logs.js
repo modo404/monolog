@@ -185,7 +185,7 @@ function auth(u){if(unsub){try{unsub()}catch(e){}unsub=null}if(!u||!fdb)return;
       let m;try{m=normM(JSON.parse(d.m))}catch(e){return}
       if(k>=0)L[k]=m;else L.push(m);delete S.dirty[id];delete S.bdirty[id];S.parts[id]=m.parts;ch=true});
     if(ch){saveL();saveSR();saveS();refresh()}
-    if(first){first=false;syncNow()}},
+    if(first&&!snap.metadata.fromCache){first=false;syncNow()}},
     e=>{console.warn(e);if(e.code==='permission-denied')toast('로그를 계정에 저장할 권한이 없어요 (Firestore 규칙 확인)')})}
 function syncSoon(){if(!CUR||window._deleting)return;clearTimeout(sT);sT=setTimeout(syncNow,1500)}
 async function syncNow(){if(!CUR||!fdb||window._deleting)return;if(sBusy){sAgain=true;return}sBusy=true;
