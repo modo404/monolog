@@ -801,7 +801,7 @@ function qMark(){document.querySelectorAll('#lg .ln.q').forEach(el=>{const pv=el
   const ok=()=>V&&V.kind!=='s'&&!V.edit&&V.tab!=='quote'&&!V.raw&&V.B&&V.B.length;
   const lnAt=(x,y)=>{const el=document.elementFromPoint(x,y),ln=el&&el.closest&&el.closest('#lgbody .ln');return ln?+ln.dataset.k:null};
   const put=(a,k)=>{const lo=Math.min(a,k),hi=Math.max(a,k),S=new Set();for(let i=lo;i<=hi;i++)if(V.B[i]&&V.B[i].t!=='hr')S.add(i);
-    if(V.ex){V.ex.set=S;V.ex.anc=a;exMark()}else if(S.size){V.ss=S;V.sel=k;V.sa=a;markSel()}};
+    if(V.ex){V.ex.set=S;V.ex.anc=a;V.ex.cut=null;exMark()}else if(S.size){V.ss=S;V.sel=k;V.sa=a;markSel()}};
   let sc=0,sy=0;const roll=()=>{if(!T||!T.on||!sy){sc=0;return}const b=$('#lg');if(b)b.scrollTop+=sy;const k=lnAt(T.lx,T.ly);if(k!=null)put(T.a,k);sc=requestAnimationFrame(roll)};
   document.addEventListener('pointerdown',e=>{T=null;if(true)return;const ln=e.target.closest&&e.target.closest('#lgbody .ln');if(!ln||e.target.closest('button,a,.lpic,input,textarea,select'))return;
     T={id:e.pointerId,a:+ln.dataset.k,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,on:false,touch:e.pointerType!=='mouse'};
@@ -859,6 +859,12 @@ const qRoots=ln=>{const r=qRoot(ln);if(!r)return [];const t=r.parentNode.querySe
 const qIn=(ln,node)=>qRoots(ln).some(r=>r.contains(node));
 const qLen=ln=>qRoots(ln).reduce((a,r)=>a+r.textContent.length,0);
 function qOff(ln,node,off){let base=0;for(const root of qRoots(ln)){if(root.contains(node)){const r=document.createRange();r.selectNodeContents(root);try{r.setEnd(node,off)}catch(e){return null}return base+r.toString().length}base+=root.textContent.length}return null}
+/* 끌어 고른 범위 밖 글자 지우기(발췌 이미지용). a~z는 qOff 기준 위치 */
+function qTrim(ln,a,z){let pos=0;qRoots(ln).forEach(root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ts=[];let t;while((t=w.nextNode()))ts.push(t);
+  ts.forEach(t=>{const n=t.nodeValue.length,x=Math.max(0,a-pos),y=Math.min(n,z-pos);t.nodeValue=y>x?t.nodeValue.slice(x,y):'';pos+=n});
+  if(!root.textContent.trim()&&root.classList.contains('tr'))root.remove()});
+  const r=qRoot(ln);if(r){const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),ts=[];let t;while((t=w.nextNode()))ts.push(t);const f=ts.find(x=>x.nodeValue.trim());if(f)f.nodeValue=f.nodeValue.replace(/^\s+/,'');const l=[...ts].reverse().find(x=>x.nodeValue.trim());if(l)l.nodeValue=l.nodeValue.replace(/\s+$/,'');if(!r.textContent.trim()&&r.parentNode.querySelector(':scope>p.tr'))r.style.display='none'}}
+function exCut(k,ks){const c=V.ex&&V.ex.cut;if(!c)return null;const a=k===ks[0]&&k===c.k0?c.s:0,z=k===ks[ks.length-1]&&k===c.k1?c.e:Infinity;return a>0||z<Infinity?[a,z]:null}
 function paintQP(m){const box=$('#lgbody');if(!box||!m)return;m.quotes.forEach(q=>{if(q.k<0)return;const full=q.s==null;for(let k=q.k;k<q.k+(q.n||1);k++){const ln=box.querySelector(`.ln[data-k="${k}"]`),roots=qRoots(ln);if(!roots.length)continue;
   const L=full?roots[0].textContent.length:qLen(ln),a=!full&&k===q.k?Math.min(q.s,L):0,z=!full&&k===q.k+(q.n||1)-1?Math.min(q.e,L):L;if(z<=a)continue;
   const parts=[];let pos=0;roots.forEach(root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode())){const n=t.nodeValue.length,s0=Math.max(a,pos),e0=Math.min(z,pos+n);if(e0>s0)parts.push([t,s0-pos,e0-pos]);pos+=n}});
@@ -878,7 +884,7 @@ function exMark(){const x=V.ex;if(!x)return;runMark(x.set,'xs');document.querySe
   const bar=$('#lxbar');if(!bar)return;const n=x.set.size;
   bar.innerHTML=`<div class="lxt"><button class="lxx" data-la="exend" aria-label="발췌 그만두기">✕</button><span class="lxn">${n?n+'줄 고름':'줄을 눌러 고르세요'}</span>${n?'<button class="lxc" data-la="exclr">비우기</button>':''}</div>
   <div class="lxb"><span class="lxh">처음과 끝 줄을 누르면 그 사이가 모두 골라져요</span><button class="lgbtn pri" data-la="exmake" ${n?'':'disabled'}>이미지 만들기</button></div>`}
-function exTap(k){const x=V.ex;if(!x.set.size)x.anc=k;x.set=rangeTap(x.set,k,x.anc);exMark()}
+function exTap(k){const x=V.ex;x.cut=null;if(!x.set.size)x.anc=k;x.set=rangeTap(x.set,k,x.anc);exMark()}
 const plainH=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/[\u0002\u0003]/g,'')};
 function exWrap(c,t,w){const out=[];str(t).split('\n').forEach(par=>{let line='';const toks=par.match(/\S+\s*|\s+/g)||[''];
   for(const tk of toks){if(c.measureText(line+tk).width<=w){line+=tk;continue}
@@ -894,7 +900,8 @@ async function exCardText(dark){const m=byLog(V.id),ks=[...V.ex.set].sort((a,b)=
   const F={nm:`600 32px ${ff}`,tx:`400 40px ${ff}`,tr:`400 30px ${ff}`,ft:`400 26px ${ff}`};
   const items=ks.map(k=>{const b=V.B[k];if(b.t==='hr')return {hr:1};
     const txt=b.t==='d'?plainH(inl(qx(b.txt))):plainH(inl(qx(dq(b.txt))));
-    return {nm:b.t==='d'?dispName(m,b.who):'',txt,n:b.t!=='d',tr:b.tr?plainH(inl(trx(qx(b.tr)))):''}});
+    let tr=b.tr?plainH(inl(trx(qx(b.tr)))):'',t2=txt;const cu=exCut(k,ks);if(cu){const L=t2.length,a=cu[0],z=Math.min(cu[1],L+tr.length);tr=tr.slice(Math.max(0,a-L),Math.max(0,z-L)).trim();t2=t2.slice(Math.min(a,L),Math.min(z,L)).trim()}
+    return {nm:b.t==='d'?dispName(m,b.who):'',txt:t2,n:b.t!=='d',tr}});
   const lay=[];let y=P;
   items.forEach((it,i)=>{if(i)y+=it.hr?20:(items[i-1].n===it.n&&!it.nm?18:34);
     if(it.hr){lay.push({hr:1,y});y+=24;return}
@@ -934,7 +941,7 @@ async function exCard(o,src,meta){const m=src?null:byLog(V.id),ks=src?[]:[...V.e
   const th=RAW?`--bg:${RBG}`:dark?'--bg:#161616;--ink:#efefef;--mute:#9a9a9a;--line:#2c2c2c;--soft:#222;--nar:#a6a6a6;color-scheme:dark':'--bg:#faf9f5;--ink:#1b1b1b;--mute:#707070;--line:#e2e0d8;--soft:#efede6;--nar:#5e5e5e;color-scheme:light';
   const host=document.createElement('div');host.style.cssText=`position:fixed;left:-20000px;top:0;width:${W}px;pointer-events:none`;
   const g0=GAP[LK.gap]??6,LHX=(o.fsv?`--lfs:${o.fsv}px;`:'')+(o.lhv?`--llh:${o.lhv};`:'')+(o.gpv!=null&&o.gpv!==''?`--lgap:${o.gpv}px;--lsw:${Math.max(o.gpv,(SW[LK.sw]??18)+(o.gpv-g0))}px;`:'');
-  host.innerHTML=`<div ${attr.replace(/style="([^"]*)"/,(_,a)=>`style="${a};${LHX}"`).replace('style="',`style="${th};background:var(--bg);color:var(--ink);width:${W}px;min-height:0;max-width:none;margin:0;padding:${RAW?`16px ${RPR}px 16px ${RP}px`:`30px 26px ${o.ft?18:30}px`};box-sizing:border-box;font-family:${getComputedStyle(document.body).fontFamily.replace(/"/g,"'")};`)}><div class="lgbody" style="padding:0">${src?src.lines:ks.map(k=>{const el=$(`#lgbody .ln[data-k="${k}"]`);if(!el)return '';const c=el.cloneNode(true);c.classList.remove('sel','xs','xs-t','xs-b','xa','q','qs','qe','qpl');c.removeAttribute('style');if(el.style.getPropertyValue('--wc'))c.style.setProperty('--wc',el.style.getPropertyValue('--wc'));return c.outerHTML}).join('')}</div>${o.ft?`<div style="display:flex;gap:10px;margin-top:22px;padding-top:9px;border-top:1px solid var(--line);font-size:10.5px;color:var(--mute);font-family:inherit"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${meta?esc(meta.a):''}</span><span style="flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${meta?esc(meta.b):'모노로그'}</span></div>`:''}</div>`;
+  host.innerHTML=`<div ${attr.replace(/style="([^"]*)"/,(_,a)=>`style="${a};${LHX}"`).replace('style="',`style="${th};background:var(--bg);color:var(--ink);width:${W}px;min-height:0;max-width:none;margin:0;padding:${RAW?`16px ${RPR}px 16px ${RP}px`:`30px 26px ${o.ft?18:30}px`};box-sizing:border-box;font-family:${getComputedStyle(document.body).fontFamily.replace(/"/g,"'")};`)}><div class="lgbody" style="padding:0">${src?src.lines:ks.map(k=>{const el=$(`#lgbody .ln[data-k="${k}"]`);if(!el)return '';const c=el.cloneNode(true);c.classList.remove('sel','xs','xs-t','xs-b','xa','q','qs','qe','qpl');const cu=exCut(k,ks);if(cu)qTrim(c,cu[0],cu[1]);c.removeAttribute('style');if(el.style.getPropertyValue('--wc'))c.style.setProperty('--wc',el.style.getPropertyValue('--wc'));return c.outerHTML}).join('')}</div>${o.ft?`<div style="display:flex;gap:10px;margin-top:22px;padding-top:9px;border-top:1px solid var(--line);font-size:10.5px;color:var(--mute);font-family:inherit"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${meta?esc(meta.a):''}</span><span style="flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${meta?esc(meta.b):'모노로그'}</span></div>`:''}</div>`;
   document.body.appendChild(host);const root=host.firstElementChild;const f0=root.querySelector('.lgbody .ln');if(f0)f0.classList.remove('lsw');
   root.querySelectorAll('.lpic').forEach(b=>{b.classList.remove('lpic');b.removeAttribute('data-pic');b.removeAttribute('role')});
   try{await document.fonts.ready}catch(e){}
@@ -949,7 +956,7 @@ async function exCard(o,src,meta){const m=src?null:byLog(V.id),ks=src?[]:[...V.e
 async function exSave(cv,base){const dt=new Date(),p2=n=>String(n).padStart(2,'0'),stamp=`${dt.getFullYear()}${p2(dt.getMonth()+1)}${p2(dt.getDate())}_${p2(dt.getHours())}${p2(dt.getMinutes())}${p2(dt.getSeconds())}`;
   const name=(base+' 발췌 '+stamp).replace(/×/g,'x').replace(/[\\/:*?"<>|#&'()]/g,' ').replace(/\s+/g,' ').trim().slice(0,80)+'.png';
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);toast('저장했어요')}
-async function quickEx(ks){const m=byLog(V.id);if(!m)return;toast('이미지 만드는 중…');const keep=V.ex;V.ex={set:new Set(ks)};let cv=null;
+async function quickEx(ks,cut){const m=byLog(V.id);if(!m)return;toast('이미지 만드는 중…');const keep=V.ex;V.ex={set:new Set(ks),cut};let cv=null;
   const o=Object.assign({},EXO_D,{raw:1,ft:0}),meta={a:exWho(m,ks.map(k=>V.B[k])),b:U.exb!=null?U.exb:'모노로그'};
   try{cv=await exCard(o,null,meta)}catch(e){console.error(e);try{cv=await exCardText(false)}catch(e2){}}finally{V.ex=keep}
   if(!cv){toast('이미지를 만들지 못했어요');return}V.sel=-1;markSel();await exSave(cv,m.title||'로그')}
@@ -1453,11 +1460,11 @@ function onClick(e){
     case 'fclear':U.ref='';U.tag='';U.h19=0;U.fold='';U.nos=0;saveU();render();break;
     case 'lv':U.lv=b.dataset.v;saveU();if(typeof selOn!=='undefined'&&selOn){SEL.clear();window.selUpd&&selUpd()}render();break;
     case 'back':goBack();break;
-    case 'qex':{const ks=V.ns?V.ns.ks.slice():selKeys();if(V.ns){V.ns=null;getSelection().removeAllRanges()}if(!ks.length)break;
+    case 'qex':{const ks=V.ns?V.ns.ks.slice():selKeys(),cut=V.ns?{k0:V.ns.ks[0],k1:V.ns.ks[V.ns.ks.length-1],s:V.ns.s,e:V.ns.e}:null;if(V.ns){V.ns=null;getSelection().removeAllRanges()}if(!ks.length)break;
       sheet(`<div class="sh-l sm"><button data-c="quick">바로 저장</button><button data-c="edit">꾸며서 저장</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(!V)return;
-        if(c==='quick')quickEx(ks);else{exStart(ks,true);V.ex.anc=ks[0]}});break}
+        if(c==='quick')quickEx(ks,cut);else{exStart(ks,true);V.ex.anc=ks[0];V.ex.cut=cut}});break}
     case 'exend':exEnd();break;
-    case 'exclr':V.ex.set.clear();V.ex.a=-1;exMark();break;
+    case 'exclr':V.ex.cut=null;V.ex.set.clear();V.ex.a=-1;exMark();break;
     case 'exmode':V.ex.range=!!b.dataset.v;V.ex.a=-1;exMark();break;
     case 'exmake':exMake();break;
     case 'bm':U.bm=b.dataset.v;saveU();render();break;
