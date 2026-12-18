@@ -27,7 +27,7 @@ let U={sort:'date',ls:'pre',lv:'list',ref:'',tag:'',notr:false};try{Object.assig
 /* 보기 설정 (이 기기에 저장) */
 const LOOK0={fv:2,ff:'pret',df:'same',wf:'same',fs:'m',lh:'m',gap:'m',sw:'m',nar:'mute',dt:'sep',dface:'l',dline:'n',oface:'y',bshape:'fill',bpos:'left',wc:'off',trs:'s',q:'keep',trp:'none',msk:'k1',sep:'colon',ul:'fill',ulc:''};
 /* 서체: [키, 이름, font-family, 불러올 곳(구글 글꼴 이름·굵기 또는 'pret'), 크기 배율] */
-const FONTS=[['pret','프리텐다드',"'Pretendard Variable',Pretendard,sans-serif",'pret'],['free','프리젠테이션',"Freesentation,sans-serif",'free',1.1],
+const FONTS=[['pret','프리텐다드',"'Pretendard Variable',Pretendard,sans-serif",'pret'],['free','프리젠테이션',"Freesentation,sans-serif",'free',1.06],
   ['kd','KoPub 돋움',"'KoPubWorld Dotum',sans-serif",'kd'],['kb','KoPub 바탕',"'KoPubWorld Batang',serif",'kb'],
   ['noto','본고딕',"'Noto Sans KR',sans-serif",'Noto+Sans+KR:wght@400;700'],['plex','IBM 플렉스',"'IBM Plex Sans KR',sans-serif",'IBM+Plex+Sans+KR:wght@400;700'],
   ['gdd','고운돋움',"'Gowun Dodum',sans-serif",'Gowun+Dodum'],['maru','마루부리',"MaruBuri,serif",'maru'],['gbt','고운바탕',"'Gowun Batang',serif",'Gowun+Batang:wght@400;700'],
@@ -563,7 +563,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .ln.d>div{flex:1}
 .ln.d>.lav{margin-top:3px}
 .ln .who{display:block;font-size:12px;font-weight:700;line-height:1.5}
-.ln .tr{margin-top:0;font-size:calc(var(--lfs,14px) - 1.5px);line-height:calc(var(--lfs,14px) * var(--llh,1.8));color:var(--mute)}
+.ln .tr{margin-top:0;font-size:calc(var(--lfs,14px) - 1.5px);line-height:var(--llh,1.8);color:var(--mute)}
 .ln.lsw{margin-top:var(--lsw,18px)}
 .lk-tr-m .ln .tr{font-size:inherit;line-height:inherit}
 .lk-tr-hide .ln .tr{display:none}

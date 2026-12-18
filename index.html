@@ -574,6 +574,12 @@ html.ovs *::-webkit-scrollbar,html.ovs::-webkit-scrollbar{width:0!important;back
 .akc{display:inline-flex;align-items:center;gap:4px;font-size:15px}.akc .x{width:20px;height:20px;border:0;background:none;color:var(--mute);font-size:14px;cursor:pointer}
 .akadd{display:flex;gap:8px}.akadd .in{flex:1;min-width:0}.akadd .btn{flex:none;padding:0 18px}
 .nak{margin-bottom:14px}.nak .on span{opacity:.6;margin-left:6px}
+.gh{font-size:12px;color:var(--mute);margin:16px 2px 4px}h2+.gh{margin-top:4px}
+.grp{background:var(--soft);border-radius:12px;padding:0 14px;margin:0 0 4px}
+.sheet .grp>button{display:flex!important;align-items:center;gap:10px;width:100%;border:0!important;border-radius:0!important;background:none!important;font:inherit;color:var(--ink);text-align:left;padding:13px 0!important;min-height:0!important;font-size:15px;cursor:pointer;box-shadow:none}
+.sheet .grp>button+button{box-shadow:inset 0 1px 0 var(--line)}
+.grp b{font-weight:500;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.grp small{color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%;flex:none}.grp em{font-style:normal;color:var(--mute);font-size:17px}
+.grp .gck{width:16px;font-size:13px;flex:none;color:var(--ink)}.grp .warn b{color:#c33}
 </style>
 </head>
 <body>
@@ -621,7 +627,8 @@ const RECAPTCHA_SITE_KEY="6Lft10IuAAAAAPY9Jqjhumecj69dWfAvJ_t14dVr";
 <script>
 /* ---------- 기본 도구 ---------- */
 const $=s=>document.querySelector(s);
-const KEY='characterDrawerBlocks.v1';
+/* 계정마다 이 기기 저장 공간을 따로 써요. 첫 계정(예전부터 쓰던 것)은 이름표 없이, 그다음부터 '@이름표' */
+const KEY0='characterDrawerBlocks.v1',NS=(()=>{try{return localStorage.getItem('monolog.ns')||''}catch(e){return ''}})(),KEY=KEY0+(NS?'@'+NS:'');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const str=x=>x==null?'':String(x);
 const arr=x=>Array.isArray(x)?x:[];
@@ -706,7 +713,7 @@ function lsHydrate(cb){const need=new Set();lsWalk(store,(o,k,x)=>need.add(x.sli
   if(!need.size){done();return}
   idbOpen().then(db=>new Promise(res=>{const got={},tx=db.transaction('i','readonly'),os=tx.objectStore('i');need.forEach(h=>{const r=os.get(h);r.onsuccess=()=>{if(r.result){got[h]=r.result;IDB.has.add(h)}}});tx.oncomplete=()=>res(got);tx.onerror=tx.onabort=()=>res(got)}))
     .then(got=>{lsWalk(store,(o,k,x)=>{const v=got[x.slice(6)];if(v){o[k]=v;IMH.set(v,x.slice(6))}});done()}).catch(()=>done())}
-function idbGC(){setTimeout(()=>{if(!store.items.length)return;const keep=new Set();JSON.stringify(store,(k,v)=>{if(typeof v==='string'){if(v.startsWith('lsimg:'))keep.add(v.slice(6));else if(v.length>3000&&v.startsWith('data:image'))keep.add(imH(v))}return v});let raw='';try{raw=localStorage.getItem(KEY)||''}catch(e){}
+function idbGC(){setTimeout(()=>{if(!store.items.length)return;const keep=new Set();JSON.stringify(store,(k,v)=>{if(typeof v==='string'){if(v.startsWith('lsimg:'))keep.add(v.slice(6));else if(v.length>3000&&v.startsWith('data:image'))keep.add(imH(v))}return v});let raw='';try{raw=Object.keys(localStorage).filter(k=>k===KEY0||/^characterDrawerBlocks\.v1@[^.]+$/.test(k)).map(k=>localStorage.getItem(k)||'').join('\n')}catch(e){}
   idbOpen().then(db=>{const tx=db.transaction('i','readwrite'),os=tx.objectStore('i'),r=os.getAllKeys();r.onsuccess=()=>r.result.forEach(k=>{if(!keep.has(k)&&!IDB.pend.has(k)&&!raw.includes('lsimg:'+k)){os.delete(k);IDB.has.delete(k)}})}).catch(()=>{})},5000)}
 let saveT=0;
 function svst(t){const e=document.getElementById('svst');if(e)e.textContent=t}
@@ -876,7 +883,7 @@ function renderDrawer(){const bk=st.kind==='npc'?'pair':st.kind,
   ${store.folders.map(f=>`<button class="dit ${st.folder===f.id&&!st.fav?'on':''}" data-a="folder" data-v="${esc(f.id)}">${esc(f.name)}<em>${fc(f)||''}</em></button>`).join('')}
   <div class="dtool"><button class="dit dhide" data-a="hideimg" aria-pressed="${!!st.hideimg}"><span class="dhl"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 15l5-5 4 4 3-3 5 5"/></svg>사진 가리기</span><span class="tg ${st.hideimg?'on':''}"></span></button><div class="dsep"></div><div class="dico">${[['miniex','발췌기',DI.ex],['tpls','템플릿',DI.tpl],['backup','백업',DI.sh],['help','사용법',DI.help],['fb','의견',DI.fb]].map(([a,l,ic])=>`<button data-a="${a}">${ic}${l}</button>`).join('')}</div></div>
   ${(()=>{const p=store.pub||{},sy=({ok:'동기화됨',busy:'동기화 중',err:'동기화 오류',off:''})[SY.state]||'';
-    return CUR?`<button class="dcard" data-a="mylib"><i>${esc((p.name||p.h||CUR.email||'?').slice(0,1))}</i><span><b>${esc(p.name||(p.h?'@'+p.h:'내 서재 만들기'))}</b><small><span class="adot ${SY.state}"></span>${esc([p.h?'@'+p.h:CUR.email,sy].filter(Boolean).join(' · '))}</small></span><em>›</em></button>`
+    const na=acctReg().list.length;return CUR?`<button class="dcard" data-a="acct"><i>${esc((CUR.email||'?').slice(0,1))}</i><span><b>${esc(CUR.email||'내 계정')}</b><small><span class="adot ${SY.state}"></span>${esc([sy,na>1?'계정 '+na+'개':''].filter(Boolean).join(' · ')||'계정')}</small></span><em>›</em></button>`
     :`<button class="dcard" data-a="acct"><i>${DI.user}</i><span><b>구글로 로그인</b><small>동기화하고 내 서재를 만들어요</small></span><em>›</em></button>`})()}`}
 
 /* ---------- 페이지 그리기 ---------- */
@@ -1817,15 +1824,43 @@ function setSY(st){SY.state=st;if($('#drawer'))renderDrawer()}
 function fbInit(){if(!window.firebase||location.protocol!=='https:')return;try{firebase.initializeApp(FB_CFG);
   if(RECAPTCHA_SITE_KEY&&firebase.appCheck){try{firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY),true)}catch(e){console.warn('App Check',e)}}
   fdb=firebase.firestore();FB=1;
-  firebase.auth().onAuthStateChanged(u=>{if(window.PUB)return;CUR=u;if(u)startSync(u);else stopSync();renderDrawer();if(window.LOGS)LOGS.auth(u)});
+  firebase.auth().onAuthStateChanged(u=>{if(window.PUB)return;if(u&&acctRoute(u))return;CUR=u;if(u)startSync(u);else stopSync();renderDrawer();if(window.LOGS)LOGS.auth(u)});
   firebase.auth().getRedirectResult().catch(authErr)}catch(e){console.warn(e);FB=null}}
-async function login(){if(!FB){toast(location.protocol==='https:'?'로그인 기능을 불러오지 못했어요':'로그인은 GitHub Pages 주소에서 돼요');return}const p=new firebase.auth.GoogleAuthProvider();
+async function login(pick,hint){if(!FB){toast(location.protocol==='https:'?'로그인 기능을 불러오지 못했어요':'로그인은 GitHub Pages 주소에서 돼요');return}const p=new firebase.auth.GoogleAuthProvider();if(pick)p.setCustomParameters(Object.assign({prompt:'select_account'},hint?{login_hint:hint}:{}));
   try{await firebase.auth().signInWithPopup(p)}catch(e){const c=e&&e.code;if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/cancelled-popup-request'){try{await firebase.auth().signInWithRedirect(p)}catch(e2){authErr(e2)}return}authErr(e)}}
 function authErr(e){const c=e&&e.code||'';if(!c||c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;toast('로그인하지 못했어요 ('+c.replace('auth/','')+')')}
 function acctSheet(){
   if(!CUR){sheet(`<h2>구글로 로그인</h2><p class="hint" style="margin-top:-4px">로그인하면 캐릭터·페어·사진·폴더·템플릿이 계정에 저장돼서 다른 기기에서도 같이 볼 수 있어요..</p>${FB?'':`<p class="hint">${location.protocol==='https:'?'로그인 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.':'이 화면에서는 로그인을 쓸 수 없어요. GitHub Pages 주소(modo404.github.io/monolog)에서 열어 주세요.'}</p>`}<div class="btns"><button class="btn" data-c="no">닫기</button><button class="btn pri" data-c="in">구글로 로그인</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='in'){closeSheet();login()}});return}
-  sheet(`<h2>${esc(CUR.email||'내 계정')}</h2><p class="hint" style="margin-top:-4px">${({ok:'모든 내용이 계정에 저장돼 있어요.',busy:'동기화하는 중이에요.',err:'마지막 동기화에 실패했어요. 잠시 뒤 다시 시도해요.',off:''})[SY.state]||''}</p><div class="sh-l" style="margin-top:8px"><button data-c="now">지금 동기화</button><button data-c="mig">예전 저장소에서 가져오기<small>OOC 서랍과 같이 쓰던 곳에 있던 내용</small></button><button data-c="out">로그아웃<small>이 기기의 내용은 그대로 남아요</small></button><button data-c="del" class="warn">계정 지우기<small>계정과 서버에 저장된 내용을 모두 지워요</small></button></div><div class="btns"><button class="btn pri" data-c="no">닫기</button></div>`,e=>{
-    const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='now'){closeSheet();SM.metaHash='';syncNow(true)}if(c==='mig'){closeSheet();migrate()}if(c==='out'){closeSheet();firebase.auth().signOut();toast('로그아웃했어요')}if(c==='del')delSheet()})}
+  const R=acctReg(),me=R.list.find(a=>a.uid===CUR.uid)||{uid:CUR.uid,email:CUR.email,ns:NS},others=R.list.filter(a=>a.uid!==CUR.uid),p=store.pub||{};
+  const sy=({ok:'● 저장됨',busy:'동기화 중',err:'동기화 오류',off:''})[SY.state]||'';
+  sheet(`<h2>계정</h2><div class="gh">계정 전환</div><div class="grp">
+    <button data-c="me"><span class="gck">✓</span><b>${esc(CUR.email||'내 계정')}</b><small>지금</small></button>
+    ${others.map(a=>`<button data-c="sw" data-v="${esc(a.uid)}"><span class="gck"></span><b>${esc(a.email||'다른 계정')}</b><small>${esc(acctSum(a.ns))}</small><em>›</em></button>`).join('')}
+    <button data-c="add"><span class="gck">+</span><b>다른 계정 추가</b><em>›</em></button></div>
+    <div class="gh">이 계정</div><div class="grp"><button data-c="lib"><b>내 서재</b><small>${esc(p.h?[p.name,'@'+p.h].filter(Boolean).join(' · '):'아직 없어요')}</small><em>›</em></button><button data-c="now"><b>지금 동기화</b><small class="sy-${SY.state}">${sy}</small></button></div>
+    <div class="gh">나가기</div><div class="grp"><button data-c="out"><b>로그아웃</b><small>이 기기의 내용은 남아요</small></button><button data-c="del" class="warn"><b>계정 지우기</b></button></div>
+    <div class="btns"><button class="btn" data-c="no">닫기</button></div>`,e=>{
+    const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
+    if(c==='no'||c==='me')closeSheet();
+    if(c==='sw'){const a=R.list.find(x=>x.uid===b.dataset.v);closeSheet();login(true,a&&a.email)}
+    if(c==='add'){closeSheet();login(true)}
+    if(c==='lib'){closeSheet();window.PUBX&&PUBX.prof()}
+    if(c==='now'){closeSheet();SM.metaHash='';syncNow(true)}
+    if(c==='out'){closeSheet();firebase.auth().signOut();toast('로그아웃했어요')}
+    if(c==='del')delSheet()})}
+/* 이 기기에서 써 본 계정들: 계정마다 저장 공간(ns)이 따로 */
+function acctReg(){let r;try{r=JSON.parse(localStorage.getItem('monolog.accts')||'{}')}catch(e){r={}}r.list=Array.isArray(r.list)?r.list.filter(a=>a&&a.uid):[];return r}
+function acctSave(r){try{localStorage.setItem('monolog.accts',JSON.stringify({list:r.list}))}catch(e){}}
+function acctSum(ns){try{const k=KEY0+(ns?'@'+ns:''),it=JSON.parse(localStorage.getItem(k)||'{}').items||[],lg=JSON.parse(localStorage.getItem(k+'.logs')||'[]');const n=it.filter(i=>i&&i.kind==='char'&&!i.npc).length,l=Array.isArray(lg)?lg.length:(lg.list||[]).length;return [l?'로그 '+l:'',n?'캐릭터 '+n:''].filter(Boolean).join(' · ')}catch(e){return ''}}
+/* 로그인한 계정이 지금 저장 공간의 주인이 아니면 그 계정 공간으로 옮겨서 다시 열어요 (섞이지 않게) */
+function acctRoute(u){const R=acctReg();let a=R.list.find(x=>x.uid===u.uid);
+  if(a){if(u.email&&a.email!==u.email){a.email=u.email;acctSave(R)}if(a.ns===NS)return false}
+  else{const own=R.list.find(x=>x.ns===NS),ownUid=own?own.uid:(SM.uid||'');
+    if(!ownUid||ownUid===u.uid){R.list.push({uid:u.uid,email:u.email||'',ns:NS});acctSave(R);return false}
+    const used=new Set(R.list.map(x=>x.ns));let ns;do{ns=Math.random().toString(36).slice(2,8)}while(used.has(ns));
+    if(!own&&ownUid)R.list.push({uid:ownUid,email:'',ns:NS});
+    a={uid:u.uid,email:u.email||'',ns};R.list.push(a);acctSave(R)}
+  try{localStorage.setItem('monolog.ns',a.ns)}catch(e){}toast((a.email||'다른 계정')+' 서랍으로 바꿔요');setTimeout(()=>location.reload(),300);return true}
 function syncSoon(){if(!CUR||window._deleting)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),1500)}
 async function syncNow(loud){if(!CUR||!fdb||window._deleting)return;if(syncBusy){syncAgain=true;return}syncBusy=true;setSY('busy');
   try{const imgs={},batchItems=[];
@@ -1845,7 +1880,7 @@ async function applyRemote(id,d){const loc=byId(id);
   if(loc&&loc.updated===d.updated){SM.synced[id]=d.updated;if(packJ(loc,{})===d.j)return false} // 같은 시각인데 내용이 다르면(예전 버전이 고친 사본) 서버 쪽으로 맞춤
   if(pg&&pg.id===id&&pg.edit)return false;
   const it=normItem(await unpackJ(d.j));const k=store.items.findIndex(x=>x.id===id);if(k>=0)store.items[k]=it;else store.items.push(it);SM.synced[id]=d.updated;return true}
-function startSync(u){stopSync();setTimeout(()=>{if(CUR&&CUR.uid===u.uid)migAsk()},2500);if(SM.uid!==u.uid){SM.uid=u.uid;SM.synced={};SM.up={};SM.metaHash='';SM.metaAt=0;saveSM()}setSY('busy');
+function startSync(u){stopSync();if(SM.uid!==u.uid){SM.uid=u.uid;SM.synced={};SM.up={};SM.metaHash='';SM.metaAt=0;saveSM()}setSY('busy');
   let first=true;
   unsubs.push(fdb.collection('users').doc(u.uid).collection('chars').onSnapshot(async snap=>{let ch=false;
     for(const c of snap.docChanges()){if(c.type==='removed')continue;try{if(await applyRemote(c.doc.id,c.doc.data()))ch=true}catch(e){console.warn(e)}}
@@ -1901,8 +1936,9 @@ async function delAccount(local){if(delBusy||!CUR||!fdb)return;delBusy=true;wind
     await fdb.collection('fbt').doc(uid).delete().catch(()=>{});
     await fdb.collection('users').doc(uid).delete().catch(()=>{});
     try{await u.delete()}catch(e){if(e&&e.code==='auth/requires-recent-login'){toast('본인 확인을 위해 한 번 더 로그인해 주세요');await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());await u.delete()}else throw e}
-    try{['characterDrawerBlocks.v1.sync','characterDrawerBlocks.v1.pubsync','characterDrawerBlocks.v1.fbsent','characterDrawerBlocks.v1.fbseen'].forEach(k=>localStorage.removeItem(k))}catch(e){}
-    if(local){try{Object.keys(localStorage).filter(k=>k.startsWith('characterDrawer')).forEach(k=>localStorage.removeItem(k))}catch(e){}try{indexedDB.deleteDatabase('characterDrawerLogs');indexedDB.deleteDatabase('characterDrawerImgs')}catch(e){}}
+    try{['.sync','.pubsync','.fbsent','.fbseen'].forEach(k=>localStorage.removeItem(KEY+k))}catch(e){}
+    const R=acctReg(),rest=R.list.filter(a=>a.uid!==uid);acctSave({list:rest});
+    if(local){try{Object.keys(localStorage).filter(k=>k===KEY||k.startsWith(KEY+'.')).forEach(k=>localStorage.removeItem(k))}catch(e){}if(!rest.length){try{indexedDB.deleteDatabase('characterDrawerLogs');indexedDB.deleteDatabase('characterDrawerImgs')}catch(e){}}else try{localStorage.setItem('monolog.ns',rest[0].ns)}catch(e){}}
     else{store.pub={};SM.synced={};SM.uid='';saveSM();save(true)}
     toast('계정을 지웠어요');setTimeout(()=>location.reload(),1500)}
   catch(e){console.warn(e);window._deleting=false;delBusy=false;toast('다 지우지 못했어요 ('+((e&&e.code)||'오류')+'). 다시 시도해 주세요');if(CUR)startSync(CUR)}}
@@ -1912,14 +1948,14 @@ function migAsk(){if(SM.mig||SM.migAsked)return;SM.migAsked=1;saveSM();
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=187';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=188';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
   loadLogs().then(()=>{if(st.kind==='log')LOGS.render()}).catch(()=>{if(st.kind==='log')g.innerHTML='<div class="empty">로그를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'})}
 
 load();applyHide();lsHydrate(()=>{render();fbInit()});
-{const s=document.createElement('script');s.src='pub.js?v=28';document.head.appendChild(s)}
+{const s=document.createElement('script');s.src='pub.js?v=29';document.head.appendChild(s)}
 {const s=document.createElement('script');s.src='coach.js?v=3';document.head.appendChild(s)}
 if(!window.PUB)setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>loadLogs().catch(()=>{}))},1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
