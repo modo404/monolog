@@ -1214,7 +1214,7 @@ function whoSheet(w){const m=byLog(V.id);if(!m)return;const key=nz(w);let scope=
     <div class="seg" style="margin:4px 0 6px;width:max-content"><button class="${scope==='all'?'on':''}" data-ws="all">모든 로그</button><button class="${scope==='log'?'on':''}" data-ws="log">이 로그만</button></div>
     ${charRows(w,cur||auto,m)}
     <p class="hint">고르면 이 이름으로 나오는 대사에 그 캐릭터 얼굴이 붙어요. 이름표는 그대로예요.</p>
-    <div class="btns">${cur?'<button class="btn" data-c="un">연결 풀기</button>':''}<button class="btn" data-c="ren">이름 표기 바꾸기</button><button class="btn" data-c="no">닫기</button></div>`,
+    <div class="btns fit">${cur?'<button class="btn" data-c="un">연결 풀기</button>':''}<button class="btn" data-c="ren">이름 표기 바꾸기</button><button class="btn" data-c="no">닫기</button></div>`,
     e=>{const r=e.target.closest('[data-ws]');if(r){scope=r.dataset.ws;document.querySelectorAll('#sheet [data-ws]').forEach(x=>x.classList.toggle('on',x===r));return}
       const c=(e.target.closest('[data-c]')||{}).dataset?.c;
       if(c==='no'){closeSheet();return}
