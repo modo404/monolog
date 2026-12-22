@@ -542,6 +542,7 @@ body.selon .nrow>small{margin-right:10px}
 .ta{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;background:none;padding:10px 12px;font-size:13px;resize:vertical}
 .btns{display:flex;gap:8px;margin-top:14px}
 .btn{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:none;font-size:15px;font-weight:600}
+.btns.fit .btn{flex:1 1 auto;padding:0 10px;white-space:nowrap}
 .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn.warn{color:#c62828}
 .hint{font-size:12px;color:var(--mute);margin:8px 0 0}
@@ -1972,7 +1973,7 @@ function migAsk(){if(SM.mig||SM.migAsked)return;SM.migAsked=1;saveSM();
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=195';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=196';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
