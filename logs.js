@@ -324,10 +324,10 @@ const CSS=`
 .wrow{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 2px;font:inherit;color:var(--ink);text-align:left}.wrow span{display:flex;flex-direction:column;flex:1;min-width:0}.wrow b{font-weight:500;font-size:14.5px}.wrow small{font-size:11.5px;color:var(--mute)}.wrow em{font-style:normal;font-size:11.5px;color:var(--mute);flex:none}.wls{max-height:46vh;overflow:auto}
 button.lav.lqm{width:26px;height:26px;border:1.5px dashed var(--mute);background:none;color:var(--mute);font:600 13px/1 inherit;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;border-radius:50%;cursor:pointer}
 #lprev .ln[data-la]{cursor:pointer}
-.cpk{display:flex;align-items:center;gap:14px;padding:2px 0 4px}.cpkav{flex:none;display:inline-flex}.cpkt{min-width:0;display:flex;flex-direction:column;gap:2px}
-.cpkt b{font-size:19px;line-height:1.3}.cpkt span{color:var(--mute);font-size:13.5px}.cpkt small{color:var(--mute);font-size:12.5px;margin-top:2px}
-.cpkp{display:flex;gap:6px;overflow-x:auto;margin:12px 0 0;scrollbar-width:none}.cpkp button{flex:none;border:0;padding:0;background:none;cursor:pointer}.cpkp img{width:56px;height:74px;object-fit:cover;border-radius:6px;display:block}
-.cpkc{margin:12px 0 0;font-size:14px}
+.chpk{display:flex;align-items:center;gap:14px;padding:2px 0 4px}.chpkav{flex:none;display:inline-flex}.chpkt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.chpkt b{font-size:19px;line-height:1.3}.chpkt span{color:var(--mute);font-size:13.5px}.chpkt small{color:var(--mute);font-size:12.5px;margin-top:2px}
+.chpkp{display:flex;gap:6px;overflow-x:auto;margin:12px 0 0;scrollbar-width:none}.chpkp button{flex:none;border:0;padding:0;background:none;cursor:pointer}.chpkp img{width:56px;height:74px;object-fit:cover;border-radius:6px;display:block}
+.chpkc{margin:12px 0 0;font-size:14px}
 .lgo{cursor:pointer}.lref[data-la]{cursor:pointer}
 .lavb{border:0;background:none;padding:0;display:inline-flex;cursor:pointer;border-radius:50%}
 .lmsg{display:flex;flex-direction:column;margin:calc(var(--lgap) + 10px) 0;--mbl:color-mix(in srgb,var(--ink) 9%,var(--bg));--mbr:var(--ink);--mbrt:var(--bg);--mblt:var(--ink)}
@@ -1301,9 +1301,9 @@ function refSheet(o,id){const c=byId(id);if(!o||!c)return;const L=((o.aka||{})[i
 function peekSheet(id){const gm=V&&byLog(V.id),gh=!byId(id),c=byId(id)||(gm&&gm.cs&&gm.cs[id]);if(!c)return;const np=!!c.npc,ak=Array.isArray(c.aka)?c.aka:[],nl=countFor(id),pr=store.items.filter(p=>p.kind==='pair'&&p.members.some(x=>x.ref===id)).length;
   const pics=np&&typeof npcPics==='function'?npcPics(c):[],meta=[c.org?esc(c.org):'',ak.length?'지칭어 '+ak.map(esc).join(', '):''].filter(Boolean).join(' · ');
   const cnt=[nl?'로그 '+nl+'편':'',pr?'페어 '+pr:''].filter(Boolean).join(' · ');
-  sheet(`<div class="cpk"><span class="cpkav">${av(c,56)}</span><div class="cpkt"><b>${esc(titleOf(c)||'이름 없음')}</b>${c.sub?`<span>${esc(c.sub)}</span>`:''}${meta?`<small>${meta}</small>`:''}</div></div>
-    ${pics.length>1?`<div class="cpkp">${pics.slice(0,8).map((x,n)=>`<button data-c="pic" data-v="${n}"><img src="${esc(x.img)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}
-    ${cnt?`<p class="cpkc">${cnt}</p>`:''}<div class="btns"><button class="btn" data-c="no">닫기</button>${gh?'':`<button class="btn pri" data-c="go">${np?'자세히':'페이지 보기'} ›</button>`}</div>`,
+  sheet(`<div class="chpk"><span class="chpkav">${av(c,56)}</span><div class="chpkt"><b>${esc(titleOf(c)||'이름 없음')}</b>${c.sub?`<span>${esc(c.sub)}</span>`:''}${meta?`<small>${meta}</small>`:''}</div></div>
+    ${pics.length>1?`<div class="chpkp">${pics.slice(0,8).map((x,n)=>`<button data-c="pic" data-v="${n}"><img src="${esc(x.img)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}
+    ${cnt?`<p class="chpkc">${cnt}</p>`:''}<div class="btns"><button class="btn" data-c="no">닫기</button>${gh?'':`<button class="btn pri" data-c="go">${np?'자세히':'페이지 보기'} ›</button>`}</div>`,
     e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;if(k==='no'){closeSheet();return}
       if(k==='pic'){closeSheet();window.showPics&&showPics(id,+b.dataset.v);return}
       if(k==='go'){closeSheet();const t=document.createElement('button');t.dataset.open=id;t.hidden=true;document.body.appendChild(t);t.click();t.remove()}})}
