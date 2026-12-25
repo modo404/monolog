@@ -47,7 +47,7 @@ function screen(){
   const veil=q('#veil.open');
   if(veil)return q('#sheet [data-c=pick]')&&q('#sheet [data-c=deco]')?'lib':'';
   const lg=q('#lg.open');
-  if(lg){if(q('#lg .srv')&&!q('#lg .srv.ed'))return q('#lg .sract')?'series':'';if(q('#lg .lgbar.vb [data-la=toc]')&&q('#lgbody .ln')&&!q('#lsel:not([hidden])'))return 'viewer';return ''}
+  if(lg){if(q('#lg .srv')&&!q('#lg .srv.ed'))return q('#lg .sract')?'series':'';if(q('#lg .lgbar.vb [data-la=toc]')&&q('#lgbody .ln')&&!q('#lg .ltoc')&&!q('#lsel:not([hidden])'))return 'viewer';return ''}
   if(q('#pg.open'))return q('#pg [data-a=edit]')&&!q('#pg .pin.ed')?'page':'';
   const lgOn=q('#tabbar [data-a=kind][data-v=log].on');
   if(lgOn){if(q('[data-la=sview]'))return q('#grid [data-sr]')?'srshelf':'';return q('#lsort')&&q('#grid [data-log]')?'loglist':''}
@@ -79,7 +79,7 @@ document.addEventListener('click',e=>{if(!cur)return;const k=e.target.closest('[
 addEventListener('resize',()=>{if(cur)step()});
 let scT=0;document.addEventListener('scroll',()=>{if(!cur)return;cancelAnimationFrame(scT);scT=requestAnimationFrame(()=>{if(cur)step()})},true);
 const keyNow=()=>{const k=screen();return k==='main'&&seen.main&&!seen.main2?'main2':k};
-setInterval(()=>{if(cur||seen.off)return;const k=keyNow();if(!k||seen[k]||!T[k])return;
+setInterval(()=>{const k=keyNow();if(cur&&k!==cur.key)close();if(cur||seen.off)return;if(!k||seen[k]||!T[k])return;
   clearTimeout(window._cmT);window._cmT=setTimeout(()=>{if(!cur&&keyNow()===k&&!seen[k])show(k)},700)},900);
 window.COACH={reset(){seen={};saveSeen();close();if(typeof toast==='function')toast('말풍선 안내를 다시 보여 드릴게요')}};
 const css=document.createElement('style');css.textContent=`
