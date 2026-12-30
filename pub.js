@@ -98,7 +98,7 @@ let PK={t:'char',sel:new Set()};
 async function pick(){if(needAcct())return;await loadLogs().catch(()=>{});const L=LG();
   const lists={char:store.items.filter(i=>i.kind==='char'&&!isNpc(i)).sort((a,b)=>(titleOf(a)||'~').localeCompare(titleOf(b)||'~','ko')),pair:store.items.filter(i=>i.kind==='pair').sort((a,b)=>b.updated-a.updated),sr:L?L.allSr().slice().sort((a,b)=>b.updated-a.updated):[],log:L?L.allLogs().slice().sort((a,b)=>b.created-a.created):[]};
   const nm=(k,x)=>k==='sr'?(x.title||'제목 없는 시리즈'):k==='log'?(x.title||'제목 없는 로그'):(titleOf(x)||'이름 없음');
-  const th=(k,x)=>{if(k==='sr')return `<i style="${x.img?`background:url('${x.img}') center/cover`:'background:'+L.srColor(x)}"></i>`;if(k==='log')return '';const f=face(x);return `<i style="${f?`background:url('${f}') center/cover`:paint(cardCol(x))}"></i>`};
+  const th=(k,x)=>{if(k==='sr')return `<i style="${x.img?`background:url('${esc(x.img)}') center/cover`:'background:'+L.srColor(x)}"></i>`;if(k==='log')return '';const f=face(x);return `<i style="${f?`background:url('${esc(f)}') center/cover`:paint(cardCol(x))}"></i>`};
   const sub=(k,x)=>{if(k!=='log')return '';const s=L.allSr().find(y=>y.logs.includes(x.id));return s?`<em>${esc((s.title||'시리즈')+' · '+(s.logs.indexOf(x.id)+1)+'화')}</em>`:''};
   const chip=id=>{const e=eff(id);return `<small class="pk${e==='prof'?' p':e==='link'?' l':''}">${e==='prof'?'서재':e==='link'?'링크':'나만'}</small>`};
   const draw=()=>{const t=PK.t,ls=lists[t],all=ls.length&&ls.every(x=>PK.sel.has(x.id));
@@ -133,7 +133,7 @@ async function profSheet(){if(!CUR){needAcct();return}await loadLogs().catch(()=
 let bnIn=null;
 function decoSheet(){const p=P(),d=p.deco,L=LG(),prs=store.items.filter(i=>i.kind==='pair'&&eff(i.id)),fp=byId(d.feat);
   const fl=featList(d,prs.filter(i=>eff(i.id)==='prof')),arN={'16/9':'가로','1/1':'정사각','4/5':'세로'}[d.featAr||'1/1'];const sub={feat:!prs.length?'공개한 페어 없음':((Array.isArray(d.feats)&&d.feats.length?fl.length+'개':'자동')+' · '+arN),shelf:L?L.allSr().filter(x=>eff(x.id)==='prof').length+'권':'',people:store.items.filter(i=>i.kind==='char'&&!isNpc(i)&&eff(i.id)==='prof').length+'명',recent:'4편',favs:'★ 표시한 것',quote:'밑줄 공개한 로그에서'};
-  sheet(`<h2>서재 꾸미기</h2><div class="psub">배너</div><button class="pbn" data-c="bn" style="${p.banner?`background-image:url('${p.banner}')`:''}"><span>${p.banner?'사진 바꾸기':'+ 배너 사진'}</span></button>${p.banner?'<button class="lnk" data-c="bnx" style="font-size:12px;margin-top:4px">배너 빼기</button>':''}
+  sheet(`<h2>서재 꾸미기</h2><div class="psub">배너</div><button class="pbn" data-c="bn" style="${p.banner?`background-image:url('${esc(p.banner)}')`:''}"><span>${p.banner?'사진 바꾸기':'+ 배너 사진'}</span></button>${p.banner?'<button class="lnk" data-c="bnx" style="font-size:12px;margin-top:4px">배너 빼기</button>':''}
   <div class="psub">보여 줄 칸 · ⋮⋮ 끌어서 순서 바꾸기</div><div id="pdk">${d.order.map(k=>`<div class="pdk" data-k="${k}"><i class="hd" aria-label="끌어서 옮기기">⋮⋮</i><span>${SNM[k]}</span>${k==='feat'?`<button class="lnk" data-c="feat">${esc(sub[k])} ›</button>`:`<small>${esc(sub[k])}</small>`}<button class="pswb" data-c="t" data-k="${k}">${sw(!d.off[k])}</button></div>`).join('')}</div>
   <div class="btns"><button class="btn" data-c="see">미리 보기</button><button class="btn pri" data-c="ok">완료</button></div>`,e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
     if(c==='ok'){closeSheet();soon();if(document.getElementById('pubv'))pvRedraw();return}if(c==='see'){closeSheet();soon();if(document.getElementById('pubv'))pvRedraw();else preview();return}
@@ -151,7 +151,7 @@ function featSheet(){const d=P().deco,prs=store.items.filter(i=>i.kind==='pair'&
   const draw=()=>sheet(`<h2>대표 페어</h2><p class="hint" style="margin-top:-4px">여러 개 고르면 서재 맨 위에서 옆으로 넘겨 봐요. 고른 순서대로 나와요.</p>
     <div class="lkrow" style="display:flex;align-items:center;justify-content:space-between;margin:6px 0 8px"><span style="font-size:14px">모양</span><div class="seg">${[['16/9','가로'],['1/1','정사각'],['4/5','세로']].map(([v,t])=>`<button class="${(d.featAr||'1/1')===v?'on':''}" data-far="${v}">${t}</button>`).join('')}</div></div>
     <div class="lkrow" style="display:flex;align-items:center;justify-content:space-between;margin:0 0 8px"><span style="font-size:14px">캐릭터 이름</span><div class="seg"><button class="${d.featNoNm?'':'on'}" data-fnm="">보이기</button><button class="${d.featNoNm?'on':''}" data-fnm="1">숨기기</button></div></div>
-    <div class="pkl">${[...sel.map(id=>prs.find(p=>p.id===id)).filter(Boolean),...prs.filter(p=>!sel.includes(p.id))].map(p=>{const k=sel.indexOf(p.id),f=face(p);return `<div class="pbrow"><input type="checkbox" data-fid="${esc(p.id)}" ${k>=0?'checked':''}>${f?`<i style="background:url('${f}') center/cover"></i>`:`<i style="${paint(cardCol(p))}"></i>`}<span><b>${esc(titleOf(p)||'이름 없음')}</b></span>${k>=0?`${f?`<button class="lnk fpb" data-fps="${esc(p.id)}">모바일 위치</button><button class="lnk fpb" data-fpd="${esc(p.id)}">PC 위치</button>`:''}${k>0?`<button class="lnk fpb" data-fup="${esc(p.id)}" aria-label="앞으로">↑</button>`:''}<small class="pk p">${k+1}</small>`:''}</div>`}).join('')||'<p class="hint" style="text-align:center;padding:24px 0">서재에 공개한 페어가 없어요.</p>'}</div>
+    <div class="pkl">${[...sel.map(id=>prs.find(p=>p.id===id)).filter(Boolean),...prs.filter(p=>!sel.includes(p.id))].map(p=>{const k=sel.indexOf(p.id),f=face(p);return `<div class="pbrow"><input type="checkbox" data-fid="${esc(p.id)}" ${k>=0?'checked':''}>${f?`<i style="background:url('${esc(f)}') center/cover"></i>`:`<i style="${paint(cardCol(p))}"></i>`}<span><b>${esc(titleOf(p)||'이름 없음')}</b></span>${k>=0?`${f?`<button class="lnk fpb" data-fps="${esc(p.id)}">모바일 위치</button><button class="lnk fpb" data-fpd="${esc(p.id)}">PC 위치</button>`:''}${k>0?`<button class="lnk fpb" data-fup="${esc(p.id)}" aria-label="앞으로">↑</button>`:''}<small class="pk p">${k+1}</small>`:''}</div>`}).join('')||'<p class="hint" style="text-align:center;padding:24px 0">서재에 공개한 페어가 없어요.</p>'}</div>
     <p class="hint">하나도 고르지 않으면 최근에 고친 페어 하나가 자동으로 나와요.</p><div class="btns"><button class="btn" data-c="auto">모두 풀기</button><button class="btn pri" data-c="ok">완료</button></div>`,e=>{
       let b=e.target.closest('[data-fnm],[data-far],[data-fid],[data-fps],[data-fpd],[data-fup],[data-c]');const rw=e.target.closest('.pbrow');if(!b&&rw){b=rw.querySelector('[data-fid]')}if(!b)return;
       if(b.dataset.fnm!==undefined){if(b.dataset.fnm)d.featNoNm=1;else delete d.featNoNm;save(true);soon();decoRef();return}
@@ -172,7 +172,20 @@ function dragInit(){const box=document.getElementById('pdk');if(!box)return;let 
 const IMC=new Map();
 async function unpack(j){const need=new Set();j.replace(/"fbimg:([a-z0-9]+)"/g,(_,h)=>need.add(h));
   await Promise.all([...need].filter(h=>!IMC.has(h)).map(async h=>{try{const d=await fdb.collection('monoimg').doc(h).get();IMC.set(h,d.exists?d.data().d:'')}catch(e){IMC.set(h,'')}}));
-  return JSON.parse(j,(k,v)=>typeof v==='string'&&v.startsWith('fbimg:')?(IMC.get(v.slice(6))||''):v)}
+  return JSON.parse(j,cleanIn)}
+/* 남이 올린 데이터는 화면에 넣기 전에 여기서 한 번에 걸러요: 사진 주소·ID·색·모양 값에 코드가 섞여 들어오지 못하게 */
+const okImg=v=>/^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+\/=]*$/i.test(v)||/^https:\/\/[^\s"'<>()\\]+$/i.test(v)?v:'';
+function cleanIn(k,v){
+  if(typeof v==='string'){
+    if(v.startsWith('fbimg:'))return okImg(String(IMC.get(v.slice(6))||''));
+    if(['img','thumb','banner'].includes(k))return okImg(v);
+    if(['id','ref'].includes(k))return v.replace(/[^\w~:.-]/g,'');
+    if(['color','tcol'].includes(k))return /^#[0-9a-f]{6}$/i.test(v)?v:'';
+    return v}
+  if(v&&typeof v==='object'&&!Array.isArray(v)){
+    if('img' in v)['w','h'].forEach(x=>{if(x in v)v[x]=+v[x]||0});
+    if(k==='lk'||k==='look')Object.keys(v).forEach(x=>{const y=v[x];if(typeof y==='string'?!/^[\w#.-]*$/.test(y):typeof y!=='number'&&typeof y!=='boolean')delete v[x]})}
+  return v}
 let PR=null,PT='home',R18OK=false;
 const box=()=>document.getElementById('pub');
 function msg(t){const b=box();b.innerHTML=`<div class="pmsg">${t}<a href="${location.pathname}">모노로그 열기</a></div>`}
@@ -223,7 +236,7 @@ function draw(C){C=C||pubCtx();const b=C.box,PR=C.PR,PT=C.PT;if(!b||!PR)return;c
   else if(PT==='sr')body=ss.length?`<div class="pshelf wrap">${ss.map(book).join('')}</div>`:'<div class="pnone">공개한 시리즈가 없어요.</div>';
   else body=lg.length?`<div class="plgs">${lg.map(logRow).join('')}</div>`:'<div class="pnone">공개한 로그가 없어요.</div>';
   const tabs=[['home','서재'],['char','캐릭터',ch.length],['pair','페어',pr.length],['sr','시리즈',ss.length],['log','로그',lg.length]];
-  const EM=C.ed==='m';b.innerHTML=`<div class="pin">${C.prev?'':`<a class="pmy" href="${location.pathname}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>내 모노로그</a>`}<div class="pbnr${EM?' ed':''}" style="${PR.banner?`background-image:url('${PR.banner}')`:''}"><div class="ptop"><span></span>${C.prev?'':'<button data-pc="cp">링크 복사</button>'}</div>${EM?`<div class="edb edbn">${PR.banner?`<button class="i" data-ed="bnx" aria-label="배너 빼기">${EI.x}</button>`:''}<button data-ed="bn">${EI.img} ${PR.banner?'배너 바꾸기':'배너 사진'}</button></div>`:''}</div>
+  const EM=C.ed==='m';b.innerHTML=`<div class="pin">${C.prev?'':`<a class="pmy" href="${location.pathname}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>내 모노로그</a>`}<div class="pbnr${EM?' ed':''}" style="${PR.banner?`background-image:url('${esc(PR.banner)}')`:''}"><div class="ptop"><span></span>${C.prev?'':'<button data-pc="cp">링크 복사</button>'}</div>${EM?`<div class="edb edbn">${PR.banner?`<button class="i" data-ed="bnx" aria-label="배너 빼기">${EI.x}</button>`:''}<button data-ed="bn">${EI.img} ${PR.banner?'배너 바꾸기':'배너 사진'}</button></div>`:''}</div>
   <div class="phd"><div class="pme2"><span class="pav">${esc(nm.replace('@','').slice(0,1))}</span><h1>${EM?`<span class="edt" data-ed="nm">${esc(PR.name||'서재 이름')}${EI.pen}</span>`:esc(nm)}</h1><small>${['@'+esc(PR.h),ch.length&&'캐릭터 '+ch.length,ss.length&&'시리즈 '+ss.length,lg.length&&'로그 '+lg.length].filter(Boolean).join(' · ')}</small>${EM?`<p><span class="edt${PR.intro?'':' ph'}" data-ed="intro">${esc(PR.intro||'소개 한 줄 쓰기')}${EI.pen}</span></p>`:PR.intro?`<p>${esc(PR.intro)}</p>`:''}</div>
   <nav class="pnv">${tabs.map(([k,l,n])=>`<button class="${PT===k?'on':''}" data-pt="${k}">${l}${n?`<em>${n}</em>`:''}</button>`).join('')}</nav></div>${body}
   <div class="pend">${esc(nm)} · <a href="${location.pathname}">모노로그</a>로 만든 서재</div></div>`}
@@ -415,7 +428,7 @@ function edClose(){PV.ed=false;PV.sel='';PV.bv='';pvBar();pvRedraw();soon()}
 function edPanel(){const w=document.getElementById('pubv');if(!w)return;let pn=w.querySelector('.edp');const on=PV.ed&&edWide();w.classList.toggle('edd',on);if(!on){if(pn)pn.remove();return}
   if(!pn){pn=document.createElement('aside');pn.className='edp';w.appendChild(pn)}const y=pn.scrollTop,p=P(),d=p.deco,L=LG(),prs=store.items.filter(i=>i.kind==='pair'&&eff(i.id)==='prof');
   const sub={feat:!prs.length?'공개한 페어 없음':((Array.isArray(d.feats)&&d.feats.length?featList(d,prs).length+'개':'자동')+' · '+ARN[d.featAr||'1/1']),shelf:L?L.allSr().filter(x=>eff(x.id)==='prof').length+'권':'',people:store.items.filter(i=>i.kind==='char'&&!isNpc(i)&&eff(i.id)==='prof').length+'명',recent:'4편',favs:'★ 표시한 것',quote:'밑줄에서'};
-  pn.innerHTML=`<div class="edtp"><button data-ed="bn" style="${p.banner?`background-image:url('${p.banner}')`:''}" class="${p.banner?'has':''}"><span>${EI.img} ${p.banner?'배너 바꾸기':'배너 사진'}</span></button>${p.banner?`<button class="lnk" data-ed="bnx">배너 빼기</button>`:''}</div>
+  pn.innerHTML=`<div class="edtp"><button data-ed="bn" style="${p.banner?`background-image:url('${esc(p.banner)}')`:''}" class="${p.banner?'has':''}"><span>${EI.img} ${p.banner?'배너 바꾸기':'배너 사진'}</span></button>${p.banner?`<button class="lnk" data-ed="bnx">배너 빼기</button>`:''}</div>
   <button class="edf" data-ed="nm"><small>서재 이름</small><span>${esc(p.name||'')||'<i>이름 없음</i>'}</span>${EI.pen}</button><button class="edf" data-ed="intro"><small>소개 한 줄</small><span>${esc(p.intro||'')||'<i>소개 한 줄 쓰기</i>'}</span>${EI.pen}</button>
   <div class="psub">보여 줄 칸 · ⋮⋮ 끌어서 순서 바꾸기</div><div id="pdk">${d.order.map(k=>`<div class="pdk${PV.sel===k?' on':''}${d.off[k]?' off':''}" data-k="${k}" data-ed="sel"><i class="hd" aria-label="끌어서 옮기기">⋮⋮</i><span>${SNM[k]}</span>${k==='feat'?`<button class="lnk" data-ed="feat">${esc(sub[k])} ›</button>`:`<small>${esc(sub[k])}</small>`}<button class="pswb" data-ed="t" data-k="${k}">${sw(!d.off[k])}</button></div>`).join('')}</div>`;
   pn.scrollTop=y;dragInit()}
