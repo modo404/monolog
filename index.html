@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src-attr 'none'">
 <script>/* 서재 보기(?u=주소)일 땐 이 기기의 내 데이터를 읽지도 쓰지도 않음 */
 window.PUBQ=(()=>{try{const q=new URLSearchParams(location.search),u=(q.get('u')||'').trim().toLowerCase();return u?{u,i:q.get('i')||''}:null}catch(e){return null}})();
 if(window.PUBQ){window.PUB=1;const g=Storage.prototype.getItem,s=Storage.prototype.setItem;Storage.prototype.getItem=function(k){k=String(k);if(k.startsWith('characterDrawer'))return k.endsWith('.tour')?'1':null;return g.call(this,k)};Storage.prototype.setItem=function(k,v){if(String(k).startsWith('characterDrawer'))return;return s.call(this,k,v)}}</script>
@@ -924,7 +925,7 @@ function drawPage(keep){
   const showV=i.vers.length>1||E,C=vC(i,pg.ver);
   box.innerHTML=`<div class="pin ${E?'ed':''}">
     <div class="hbar"><button class="cb" data-a="${E?'done':'close'}" aria-label="${E?'편집 끝내기':'뒤로'}">${IC.back}</button><span class="sp"></span>
-      ${E?`<button class="svst" id="svst" data-a="snap">자동 저장 켜짐</button><button class="cb wbtn" onclick="toggleWide()" aria-label="편집 화면 넓게 보기" title="편집 화면 넓게 보기">${IC.wide}</button><button class="pb" data-a="cover">표지</button><button class="pb dk" data-a="done">완료</button>`:`<button class="cb fav ${isFav(i.id)?'on':''}" data-a="fav" aria-label="${isFav(i.id)?'즐겨찾기 빼기':'즐겨찾기'}" aria-pressed="${isFav(i.id)}">${FAVI(isFav(i.id))}</button><button class="cb" data-a="edit" aria-label="편집">${IC.pen}</button><button class="cb" data-a="more" aria-label="더 보기">${IC.more}</button>`}</div>
+      ${E?`<button class="svst" id="svst" data-a="snap">자동 저장 켜짐</button><button class="cb wbtn" data-wide aria-label="편집 화면 넓게 보기" title="편집 화면 넓게 보기">${IC.wide}</button><button class="pb" data-a="cover">표지</button><button class="pb dk" data-a="done">완료</button>`:`<button class="cb fav ${isFav(i.id)?'on':''}" data-a="fav" aria-label="${isFav(i.id)?'즐겨찾기 빼기':'즐겨찾기'}" aria-pressed="${isFav(i.id)}">${FAVI(isFav(i.id))}</button><button class="cb" data-a="edit" aria-label="편집">${IC.pen}</button><button class="cb" data-a="more" aria-label="더 보기">${IC.more}</button>`}</div>
   <div class="hero ${C.img?'img':''}" style="${cvar(C.color)}${C.img?'':paint(C.color)}">${C.img?`<img class="hbg" src="${esc(C.img)}" alt="" aria-hidden="true"><img class="hfg" src="${esc(C.img)}" alt="" style="${hpCss(C.hp)}">`:''}
     <div class="hcap">
       ${E?(pg.ver>0&&V?`<textarea class="pttl" data-p="i.vers.${pg.ver}.name" rows="1" placeholder="${esc(titleOf(i)||'이름')}">${esc(V.name||'')}</textarea><textarea class="psub" data-p="i.vers.${pg.ver}.sub" rows="1" placeholder="${esc(i.sub||'한 줄 소개')}">${esc(V.sub||'')}</textarea><p class="vnote">‘${esc(V.label)}’ 버전 이름·소개 · 비우면 ‘${esc(i.vers[0].label)}’ 것을 써요</p>`:`<textarea class="pttl" data-p="i.name" rows="1" placeholder="${isP?'페어 이름 (비우면 두 사람 이름)':'이름'}">${esc(i.name)}</textarea><textarea class="psub" data-p="i.sub" rows="1" placeholder="한 줄 소개">${esc(i.sub)}</textarea>`)
@@ -1072,6 +1073,7 @@ function placeGrips(){document.querySelectorAll('#pg .ed .blk[data-id]').forEach
   let y;if(el.tagName==='IMG'||el.tagName==='HR')y=r.top-br.top+r.height/2;else{const lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.5;y=r.top-br.top+(parseFloat(cs.paddingTop)||0)+Math.min(lh,r.height)/2}
   bl.style.setProperty('--gy',y.toFixed(1)+'px')})}
 /* 입력 위치 지키기: 칸 높이를 다시 잴 때 스크롤이 튀지 않게, 커서가 키보드·서식 막대 뒤로 숨지 않게 */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-wide]'))toggleWide()});
 window.toggleWide=function(){const on=document.documentElement.classList.toggle('wide');try{localStorage.setItem('monolog.wide',on?'1':'')}catch(e){}
   document.querySelectorAll('.wbtn').forEach(b=>b.setAttribute('aria-pressed',on));
   requestAnimationFrame(()=>{document.querySelectorAll('#pg textarea').forEach(t=>{if(t.offsetParent)grow(t)});document.querySelectorAll('#lg textarea').forEach(t=>{if(t.offsetParent){const y=$('#lg').scrollTop;t.style.height='auto';t.style.height=t.scrollHeight+'px';$('#lg').scrollTop=y}});dispatchEvent(new Event('resize'))})};
@@ -2005,14 +2007,14 @@ function migAsk(){if(SM.mig||SM.migAsked)return;SM.migAsked=1;saveSM();
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=197';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=198';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
   loadLogs().then(()=>{if(st.kind==='log')LOGS.render()}).catch(()=>{if(st.kind==='log')g.innerHTML='<div class="empty">로그를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'})}
 
 load();applyHide();FBP.then(fbInit);lsHydrate(()=>{render();HYDok()});
-{const s=document.createElement('script');s.src='pub.js?v=37';document.head.appendChild(s)}
+{const s=document.createElement('script');s.src='pub.js?v=38';document.head.appendChild(s)}
 {const s=document.createElement('script');s.src='coach.js?v=4';document.head.appendChild(s)}
 if(!window.PUB)setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>loadLogs().catch(()=>{}))},1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

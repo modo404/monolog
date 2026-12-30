@@ -1038,9 +1038,9 @@ function srNav(m){const x=V.sid&&bySr(V.sid);if(!x)return '';const ls=srLogs(x),
   const pv=byLog(ls[i-1]),nx=byLog(ls[i+1]);if(!pv&&!nx)return '';
   return `<div class="lsrnav">${pv?`<button data-la="sgo" data-v="${esc(pv.id)}"><small>← ${i}화</small><b>${esc(pv.title||'제목 없는 로그')}</b></button>`:'<span></span>'}${nx?`<button class="nx" data-la="sgo" data-v="${esc(nx.id)}"><small>${i+2}화 →</small><b>${esc(nx.title||'제목 없는 로그')}</b></button>`:`<button class="nx end" data-la="opensr" data-v="${esc(x.id)}"><small>마지막 화</small><b>목차로</b></button>`}</div>`}
 /* [사진 N] 한 장. 아직 못 꺼낸 사진은 자리만 두고, 꺼내 오면 그 자리에 채워요 */
-function picSrc(m,n){const v=m&&m.pics&&m.pics[n];if(!v)return {miss:true};if(v.startsWith('data:'))return {src:v};const d=PICS.get(v);if(d)return {src:d};if(d==='')return {miss:true};return {h:v}}
+function picSrc(m,n){const v=m&&m.pics&&m.pics[n];if(!v)return {miss:true};if(typeof v!=='string')return {miss:true};if(v.startsWith('data:'))return {src:esc(v)};const d=PICS.get(v);if(d)return {src:esc(d)};if(d==='')return {miss:true};return /^[\w:.-]+$/.test(v)?{h:v}:{miss:true}}
 function picHtml(m,b,k){const r=picSrc(m,b.n);
-  if(r.h)picGet(r.h).then(d=>document.querySelectorAll(`[data-ph="${r.h}"] .lfi`).forEach(x=>{x.innerHTML=d?`<img src="${d}" alt="">`:'<span class="lfph">사진을 불러오지 못했어요</span>';x.closest('figure').removeAttribute('data-ph')}));
+  if(r.h)picGet(r.h).then(d=>document.querySelectorAll(`[data-ph="${r.h}"] .lfi`).forEach(x=>{x.innerHTML=d?`<img src="${esc(d)}" alt="">`:'<span class="lfph">사진을 불러오지 못했어요</span>';x.closest('figure').removeAttribute('data-ph')}));
   return `<figure class="lfig${b.sm?' sm':''}" data-k="${k}" data-lpic="${b.n}"${r.h?` data-ph="${r.h}"`:''}><div class="lfi">${r.src?`<img src="${r.src}" alt="">`:`<span class="lfph">${r.miss?`사진을 찾지 못했어요`:'사진 불러오는 중…'}</span>`}</div>${b.cap?`<figcaption>${inl(b.cap)}</figcaption>`:''}</figure>`}
 function bodyHtml(m){
   if(V.tab==='quote')return m.quotes.slice().sort((a,b)=>a.k-b.k).map(q=>`<button class="qcard" data-la="lq" data-v="${q.k}"><p>${esc(q.t)}</p>${q.k<0?'<small>본문을 고치면서 자리를 잃은 밑줄이에요</small>':''}</button>`).join('');
@@ -1185,7 +1185,7 @@ const touchCur=o=>V.kind==='s'?touchSr(o):touch(o);
 function drawRefs(){const m=curObj(),r=$('#lrefs'),s=$('#lsugw');if(r)r.innerHTML=refsHtml(m);if(s)s.innerHTML=sugHtml(m)}
 function growT(t){if(!t)return;const box=$('#lg'),y=box.scrollTop;t.style.height='auto';t.style.height=t.scrollHeight+'px';box.scrollTop=y}
 async function drawEdit(){const m=byLog(V.id),box=$('#lg'),id=V.id;
-  box.innerHTML=`<div class="lgin lged"><div class="lgbar"><button class="ib" data-la="done" aria-label="편집 끝내기">${IC.back}</button><span class="sp"></span><span class="lsv" id="lsv">자동 저장 켜짐</span><button class="ib wbtn" onclick="toggleWide()" aria-label="편집 화면 넓게 보기" title="편집 화면 넓게 보기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="lgbtn" data-la="look">모양</button><button class="lgbtn pri" data-la="done">완료</button></div>
+  box.innerHTML=`<div class="lgin lged"><div class="lgbar"><button class="ib" data-la="done" aria-label="편집 끝내기">${IC.back}</button><span class="sp"></span><span class="lsv" id="lsv">자동 저장 켜짐</span><button class="ib wbtn" data-wide aria-label="편집 화면 넓게 보기" title="편집 화면 넓게 보기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="lgbtn" data-la="look">모양</button><button class="lgbtn pri" data-la="done">완료</button></div>
   <header class="lghd">
     <div class="ltop"><div id="lgsr">${srEdLine(m)}</div><div id="lg19">${r19Line(m)}</div></div>
     <textarea class="lgt" data-lf="title" rows="1" maxlength="200" placeholder="제목">${esc(m.title)}</textarea>
